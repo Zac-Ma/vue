@@ -1,0 +1,84 @@
+import request from '@/utils/request'
+
+// 查询标准答案和评分管理列表
+export function listQuestionnaireStandardAnswer(query) {
+  return request({
+    url: '/questionnaire/questionnaireStandardAnswer/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询标准答案和评分管理详细
+export function getQuestionnaireStandardAnswer(ID) {
+  return request({
+    url: '/questionnaire/questionnaireStandardAnswer/' + ID,
+    method: 'get'
+  })
+}
+
+// 新增标准答案和评分管理
+export function addQuestionnaireStandardAnswer(data) {
+  return request({
+    url: '/questionnaire/questionnaireStandardAnswer',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改标准答案和评分管理
+export function updateQuestionnaireStandardAnswer(data) {
+  return request({
+    url: '/questionnaire/questionnaireStandardAnswer',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除标准答案和评分管理
+export function delQuestionnaireStandardAnswer(ID) {
+  return request({
+    url: '/questionnaire/questionnaireStandardAnswer/' + ID,
+    method: 'delete'
+  })
+}
+
+
+// 查询调查问卷题目详细
+export function getQuestionnaire_topic(ID) {
+  return request({
+    url: '/questionnaire/questionnaire_topic/' + ID,
+    method: 'get'
+  })
+}
+
+
+
+
+// 查询调查问卷主题详细
+export function getQuestionnaire(ID) {
+  return request({
+    url: '/questionnaire/questionnaire/' + ID,
+    method: 'get'
+  })
+}
+
+// 查询调查问卷题目列表
+export function listQuestionnaire_topic(query) {
+  return request({
+    url: '/questionnaire/questionnaire_topic/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询一个题目的选项
+export function getTopicOption(query) {
+  return request({
+    url: '/questionnaire/questionnaireTopicOption/list',
+    method: 'get',
+    params: query
+  })
+}
+
+
