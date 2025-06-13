@@ -1,87 +1,75 @@
 <template>
-  <div class="login">
-    <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form" v-if="loginMode == 1">
-      <h3 class="title" v-if="headerData">{{ headerData[2].configValue }}</h3>
-      <el-form-item prop="username">
-        <el-input v-model="loginForm.username" type="text" auto-complete="off" placeholder="账号">
-          <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="password">
-        <el-input v-model="loginForm.password" type="password" auto-complete="off" placeholder="密码"
-          @keyup.enter.native="handleLogin">
-          <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
+  <div>
+  <div class="login-container">
+    <div class="content-wrapperss">
+      <!-- 左侧背景图 -->
+      <div class="left-panel">
+        <img src="@/assets/images/u18.svg" alt="背景图片" class="background-image" />
+      </div>
 
-      <el-form-item prop="code" v-if="captchaEnabled">
-        <el-input v-model="loginForm.code" auto-complete="off" placeholder="验证码" style="width: 63%"
-          @keyup.enter.native="handleLogin">
-          <svg-icon slot="prefix" icon-class="validCode" class="el-input__icon input-icon" />
-        </el-input>
-        <div class="login-code">
-          <img :src="codeUrl" @click="getCode" class="login-code-img" />
+      <!-- 右侧登录表单 -->
+      <div class="right-panel">
+        <div class="login-box">
+          <h3 class="title">{{ headerData[2].configValue }}</h3>
+          <el-form ref="loginForm" :model="loginForm" :rules="loginRules"class="">
+            <!-- 账号输入框 -->
+            <el-form-item prop="username">
+              <el-input v-model="loginForm.username" type="text" placeholder="手机号/账号" auto-complete="off">
+                <svg-icon slot="prefix" icon-class="user" class="input-icon" />
+              </el-input>
+            </el-form-item>
+
+            <!-- 密码输入框 -->
+            <el-form-item prop="password">
+              <el-input v-model="loginForm.password" placeholder="登录密码" type="password" auto-complete="off" @keyup.enter.native="handleLogin">
+                <svg-icon slot="prefix" icon-class="password" class="input-icon" />
+              </el-input>
+            </el-form-item>
+
+            <!-- 验证码输入框 -->
+            <el-form-item prop="code" >
+              <el-row :gutter="10">
+                <el-col :span="16">
+                  <el-input v-model="loginForm.code" auto-complete="off" placeholder="验证码" @keyup.enter.native="handleLogin">
+                    <svg-icon slot="prefix" icon-class="validCode" class="input-icon" />
+                  </el-input>
+                </el-col>
+                <el-col :span="8">
+                  <img :src="codeUrl" @click="getCode" class="captcha-image" alt="验证码" />
+                </el-col>
+              </el-row>
+            </el-form-item>
+             <!-- 记住密码 和 短信登录 -->
+          <div class="login-options">
+            <el-checkbox v-model="loginForm.rememberMe" >记住密码</el-checkbox>
+            <!-- <span class="sms-login" @click="changeLoginMode">短信登录</span> -->
+          </div>
+
+          <!-- 登录按钮 -->
+          <el-form-item>
+            <el-button :loading="loading" type="primary" @click="handleLogin" class="login-button">
+              {{ loading ? "登录中..." : "立即登录" }}
+            </el-button>
+          </el-form-item>
+
+          <!-- 注册账号 -->
+          <div class="register-link">
+            <router-link class="link-type" :to="'/register'">立即注册</router-link>
+          </div>
+          
+          </el-form>
         </div>
-      </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;color:#fff">记住密码</el-checkbox>
-      <el-form-item style="width:100%;">
-        <el-button :loading="loading" size="medium" type="primary" style="width:100%;" class="loginbt"
-          @click.native.prevent="handleLogin">
-          <span v-if="!loading">登 录</span>
-          <span v-else>登 录 中...</span>
-        </el-button>
-        <div style="float: right;" v-if="register">
-          <router-link class="link-type" :to="'/register'">立即注册</router-link>
-        </div>
-      </el-form-item>
+      </div>
 
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer;" @click="changeLoginMode">{{ loginModeText }}</span>
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer; padding-left: 10%;"
-        @click="$router.push('/publicService/register')">去注册</span>
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer; padding-left: 10%;"
-        @click="$router.push('/')">去首页</span>
-
-    </el-form>
-
-    <!-- 短信验证码登录表单 -->
-    <el-form ref="loginForm2" :model="loginForm2" :rules="loginRules2" class="login-form" v-if="loginMode == 2">
-      <h3 class="title">{{ headerData[2].configValue }}</h3>
-      <el-form-item prop="phone">
-        <el-input v-model="loginForm2.phone" type="text" auto-complete="off" placeholder="手机号">
-          <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="sms">
-        <el-input v-model="loginForm2.sms" type="text" auto-complete="off" placeholder="手机验证码"
-          @keyup.enter.native="handleLogin">
-          <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
-        </el-input>
-        <el-button ref="eleCode" :disabled="disabled" type="primary" style="position: absolute;right: 0;"
-          @click="getVerificationCode">{{ codeText }}</el-button>
-      </el-form-item>
-      <el-form-item style="width:100%;">
-        <el-button :loading="loading" size="medium" type="primary" style="width:100%;" class="loginbt"
-          @click.native.prevent="handleLogin2">
-          <span v-if="!loading">登 录</span>
-          <span v-else>登 录 中...</span>
-        </el-button>
-      </el-form-item>
-
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer;" @click="changeLoginMode">{{ loginModeText }}</span>
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer; padding-left: 10%;"
-        @click="$router.push('/publicService/register')">去注册</span>
-      <span style="color: #fff; font-size: 1.2rem; cursor: pointer; padding-left: 10%;"
-        @click="$router.push('/')">去首页</span>
-
-    </el-form>
-
-
-    <!--  底部  -->
-    <div class="el-login-footer">
-      <span>Copyright © 2018-2023 SJY All Rights Reserved.</span>
+  
     </div>
   </div>
+  <div class="beian-footer">
+      <a href="https://beian.miit.gov.cn/" target="_blank">浙ICP备2021025009号-2</a>
+    </div>
+</div>
 </template>
+
 
 <script>
 import { getCodeImg, getCodeSms } from "@/api/login";
@@ -119,7 +107,7 @@ export default {
         password: [
           { required: true, trigger: "blur", message: "请输入您的密码" }
         ],
-        code: [{ required: true, trigger: "change", message: "请输入验证码" }]
+        // code: [{ required: true, trigger: "change", message: "请输入验证码" }]
       },
       loginRules2: {
         phone: [
@@ -236,9 +224,21 @@ export default {
             Cookies.remove("password");
             Cookies.remove('rememberMe');
           }
-          this.$store.dispatch("Login", this.loginForm).then(() => {
+          this.$store.dispatch("Login", this.loginForm).then((res) => {
+            // console.log("登录返回数据",res)
+            // 将数据存储到 Cookie，设置有效期为 1 天
+            Cookies.set('userId', res.data.userId, { expires: 1, path: '/' });
+            Cookies.set('Admin-Token', res.data.token,{ expires: 1, path: '/'});
+            Cookies.set('userName', res.data.userName,{ expires: 1, path: '/'});
+           
+            Cookies.set('companyName', res.data.companyName,{ expires: 1, path: '/'});
+            Cookies.set('creditCode', res.data.creditCode,{ expires: 1, path: '/'});
+            //登录人信息
+
             this.$router.push('/home')
-          }).catch(() => {
+          }).catch((error) => {
+            console.error('登录接口返回:', error);
+            this.$message.error(err.message || '登录失败，请稍后重试');
             this.loading = false;
             if (this.captchaEnabled) {
               this.getCode();
@@ -264,96 +264,156 @@ export default {
 };
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
-.login {
+
+<style scoped>
+/* 确保输入框正常可点击 */
+.el-input input {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  font-size: 14px;
+  color: #333;
+}
+
+.login-container {
   display: flex;
   justify-content: center;
   align-items: center;
+  height: 100vh;
+  /* 占满整个屏幕高度 */
+  background:url(../assets/images/login_bg.png)
+}
+
+.content-wrapperss {
+  display: flex;
+  width: 60%;
+  /* 容器占据屏幕宽度的60% */
+  max-width: 900px;
+  /* 最大宽度 */
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.left-panel,
+.right-panel {
+  flex: 1;
+  /* 两个面板各占一半 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.left-panel {
+  background-color: #3e85e9;
+}
+
+.background-image {
+  width: 100%;
   height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
-  background-size: cover;
+  object-fit: cover;
+}
+
+.right-panel {
+  background-color: #fff;
+}
+
+.login-box {
+  width: 80%;
+  padding: 30px;
+  text-align: center;
 }
 
 .title {
-  margin: 0px auto 30px auto;
-  text-align: center;
-  /* color: #707070; */
-  color: #fff;
+  font-size: 20px;
+  margin-bottom: 20px;
+  font-weight: bold;
 }
 
-.login-form {
-  border-radius: 6px;
-  background: #3e85e9;
-  width: 400px;
-  margin-left: 50%;
-  padding: 25px 25px 5px 25px;
-
-  .el-input {
-    height: 38px;
-
-    input {
-      height: 38px;
-    }
-  }
-
-  .input-icon {
-    height: 39px;
-    width: 14px;
-    margin-left: 2px;
-  }
-}
-
-.login-tip {
-  font-size: 13px;
-  text-align: center;
-  color: #bfbfbf;
-}
-
-.login-code {
-  width: 33%;
-  height: 38px;
-  float: right;
-
-  img {
-    cursor: pointer;
-    vertical-align: middle;
-  }
-}
-
-.el-login-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
+.login-button {
   width: 100%;
-  text-align: center;
-  color: #fff;
-  font-family: Arial;
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-size: 16px;
+  font-weight: bold;
 }
 
-.login-code-img {
+.captcha-image {
   height: 38px;
+  cursor: pointer;
+  border: 1px solid #ddd;
 }
 
-.loginbt {
-  color: #353535;
-  font-weight: bolder;
-  background-color: rgb(230, 235, 227);
-  border-color: rgb(212, 212, 213);
+.input-icon {
+  color: #909399;
+}
+.login-options {
+  display: flex;
+  justify-content: space-between; /* 左右对齐 */
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #606266;
 }
 
-.loginbt:hover,
-.loginbt:focus {
-  background: var(--el-button-hover-color);
-  background: rgb(207, 211, 205);
-  /* border-color: var(--el-button-hover-color); */
-  border-color: #d1d2d2;
-  color: var(--el-button-font-color);
+.sms-login {
+  color: #409EFF;
+  cursor: pointer;
+  transition: color 0.3s;
 }
 
-::v-deep .el-checkbox__label {
-  color: #fff !important;
+.sms-login:hover {
+  color: #66b1ff;
 }
+
+.register-link {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.register-link span {
+  color: #409EFF;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.register-link span:hover {
+  color: #66b1ff;
+}
+
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.login-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url(../assets/images/login_bg.png);
+}
+
+.beian-footer {
+  margin-top: -50px;
+  text-align: center;
+  padding: 16px 0;
+  font-size: 13px;
+  color: #666;
+  background-color: #f9f9f9;
+  border-top: 1px solid #eaeaea;
+}
+
+.beian-footer a {
+  color: #666;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.beian-footer a:hover {
+  color: #409EFF;
+}
+
+
 </style>

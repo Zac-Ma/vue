@@ -1,511 +1,215 @@
 <template>
-  <div class="home">
+  <div class="policy-page">
+    <MyHeader/>
     <el-container>
-      <el-header style="height: 15%;">
-        <MyHeader></MyHeader>
-        <MyNavigationBar fa-msg="政策支持"></MyNavigationBar>
-
-
-      </el-header>
-
       <el-main>
         <div class="main">
-          <div class="f1">
-            <div>牵头部门:{{ selectDictLabel(dict.type.app_leading_department,policyInfo.leading) }}</div>
-            <div>政策时效:{{ policyInfo.indate }}</div>
-          </div>
-          <div class="f2">
-            <div class="title">{{ policyInfo.name }}</div>
-            <hr class="hr-dotted">
-            <div class="f21">
-              <div class="top"><span>|</span>扶持对象</div>
-              <div class="bottom">{{ selectDictLabel(dict.type.app_support,policyInfo.support) }}</div>
-            </div>
-            <div class="f22">
-              <div class="top"><span>|</span>政策内容</div>
-              <div class="bottom" v-html="policyInfo.content"></div>
-            </div>
-            <div class="f23">
-              <div class="top"><span>|</span>政策细则</div>
-              <div class="bottom" v-html="policyInfo.detail"></div>
-            </div>
-            <div class="f24">
-              <div class="top"><span>|</span>申报条件</div>
-              <div class="bottom" v-html="policyInfo.condition"></div>
-            </div>
-            <div class="f25" v-if="policyInfo.file">
-              <div class="top"><span>|</span>附件</div>
-              <!-- <div class="bottom" @click="downloadFile(policyInfo.file)">{{
-                policyInfo.file.split('/')[policyInfo.file.split('/').length - 1] }}</div>
-            </div> -->
-              <div class="bottom" @click="openViewFile(policyInfo.file)">{{
-                policyInfo.file.split('/')[policyInfo.file.split('/').length - 1] }}</div>
-            </div>
-            <!-- <div class="f26">
-              <div class="top">政策图解</div>
-              <div class="bottom">政策图解</div>
-            </div>
-            <div class="f27">
-              <div class="top">常见问题</div>
-              <div class="bottom">常见问题</div>
-            </div> -->
-            <!-- <div class="f28">
-              <div class="top"><span>|</span>咨询电话</div>
-              <el-table :data="tableData" style="width: 50%;margin-left: 1rem;">
-                <el-table-column prop="contact" label="联系人">
-                </el-table-column>
-                <el-table-column prop="hotline" label="咨询电话">
-                </el-table-column>
+          <!-- Title -->
+          <div class="title">{{ policyInfo.name }}</div>
+          <p class="subtitle">牵头部门: {{policyInfo.leading }} | 有效期: {{ policyInfo.indate }}</p>
 
-              </el-table>
-            </div> -->
-            <!-- <div class="f29">
-              <div class="top"><span>|</span>政策原文</div>
-              <div class="bottom"><a :href="policyInfo.url">{{ policyInfo.url }}</a></div>
-            </div> -->
+          <!-- Section: 支持对象 -->
+          <div class="section">
+            <h3><span class="bullet">■</span> 扶持对象</h3>
+            <p>{{ selectDictLabel(dict.type.app_support, policyInfo.support) }}</p>
           </div>
 
-          <div class="f3">
-            <!-- <button class="left"><a :href="policyInfo.source">跳转原申请表单</a></button> -->
-            <button class="center" @click="openPolicyInfoUrl(policyInfo.url)">查看政策原文</button>
-            <button @click="$router.go(-1)" class="right">返回</button>
+          <!-- Section: 政策内容 -->
+          <div class="section">
+            <h3><span class="bullet">■</span> 政策内容</h3>
+            <div v-html="policyInfo.content" class="content"></div>
           </div>
 
+          <!-- Section: 政策细则 -->
+          <div class="section">
+            <h3><span class="bullet">■</span> 政策细则</h3>
+            <div v-html="policyInfo.detail" class="content"></div>
+          </div>
+
+          <!-- Section: 申报条件 -->
+          <div class="section">
+            <h3><span class="bullet">■</span> 申报条件</h3>
+            <div v-html="policyInfo.condition" class="content"></div>
+          </div>
+
+          <!-- Section: 附件 -->
+          <div class="section" v-if="policyInfo.files && policyInfo.files.length > 0">
+            <h3><span class="bullet">■</span> 政策附件</h3>
+            <el-table :data="policyInfo.files" style="width: 100%">
+              <el-table-column prop="index" label="序号" width="50" />
+              <el-table-column prop="name" label="上传附件" />
+              <el-table-column label="操作" width="100">
+                <template #default="scope">
+                  <el-button type="link" @click="downloadFile(scope.row.url)">下载</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <!-- Section: 政策原件 -->
+          <div class="section">
+            <h3><span class="bullet">■</span> 申报条件</h3>
+            <el-table :data="fileList" border style="width: 100%;">
+              <el-table-column prop="index" label="序号" width="80" align="center">
+                <template slot-scope="scope">
+                  {{ scope.$index + 1 }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="name" label="上传附件" align="left">
+                <template slot-scope="scope">
+                  <span>{{ scope.row.name }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="120" align="center">
+                <template slot-scope="scope">
+                  <a :href="scope.row.url" target="_blank" class="download-link">下载</a>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <!-- Buttons -->
+          <div class="action-buttons">
+            <el-button type="primary" style="width: 200px;" @click="openPolicyInfoUrl(id,activity)">立即申报</el-button>
+          </div>
         </div>
       </el-main>
 
+      <!-- Footer -->
       <el-footer style="height: 5%;">
-        <div class="foots">
-          <MyFoots></MyFoots>
-        </div>
+        <MyFoots />
       </el-footer>
     </el-container>
   </div>
 </template>
 
 <script>
-import MyHeader from '@/components/menhu/MyHeader.vue'
-import MyNavigationBar from '@/components/menhu/MyNavigationBar.vue'
-import MyFoot from '@/components/menhu/MyFoot.vue'
-import MyFoots from '@/components/menhu/MyFoots.vue'
-import { getPolicyManage, download } from '@/api/menhu/policy'
-import { downloadResource } from '@/utils/request'
-import { selectDictLabel, selectDictLabels } from '@/utils/ruoyi'
-
+import MyHeader from '@/components/menhu/MyHeader.vue';
+import MyNavigationBar from '@/components/menhu/MyNavigationBar.vue';
+import MyFoots from '@/components/menhu/MyFoots.vue';
+import { getPolicyManage,claim } from '@/api/menhu/policy';
+import {fetchPolicyData} from "@/api/policy/PolicyManage";
 
 export default {
   data() {
     return {
-      active: 0,
+      policyInfo: {
+        name: '',
+        indate: '',
+        support: '',
+        content: '',
+        detail: '',
+        condition: '',
+        files: [],
+        id:"",
+        activityKey:"",
+      },
+     dict: {
+      type: {
+        app_support: {
+          1: '企业',
+          2: '个人'
+        },
+      },
+    },
 
-      policyInfo: {},
-
-      tableData: []
-    }
-
+      fileList: [
+        {
+          name: "",
+          url: "",
+        },
+        {
+          name: "",
+          url: "",
+        },
+      ],
+    };
   },
-  dicts: ['app_leading_department','app_support'],
-  //引入组件
   components: {
-    MyFoots,
-    MyFoot,
     MyHeader,
-    MyNavigationBar
+    MyNavigationBar,
+    MyFoots,
   },
   methods: {
-    // 点击事件
-    to(url, e) {
-      e.target.className = 'active'
-      for (let i = 0; i < e.target.parentElement.parentElement.children.length; i++) {
-        if (e.target.parentElement.parentElement.children[i].children[0] != e.target) {
-          e.target.parentElement.parentElement.children[i].children[0].className = ''
-        }
-      }
-      if (this.$route.path != url) {
-        this.$router.push(url)
-      }
+    openPolicyInfoUrl(id,activityKey){
+      this.$router.push({
+             path: "/myProjectPolicyDetail2",
+            query: {
+              id: id,
+              activityKey: activityKey, 
+            },
+          });
     },
-
-    openUrl(url, e) {
-      if (this.$route.path != url) {
-        this.$router.push(url)
+    selectDictLabel(dict, value) {
+      if (!value) return '';
+      if (typeof value === 'string' && value.indexOf(',') > -1) {
+        return value.split(',').map(v => dict[v] || v).join('，');
       }
-    },
-
-    go(i, e) {
-      if (this.active != i) {
-        e.target.className = 'active'
-        this.active = i
-
-        for (let j = 0; j < e.target.parentElement.children.length; j++) {
-          if (e.target.parentElement.children[j] != e.target) {
-            e.target.parentElement.children[j].className = ''
-          }
-        }
-      }
-    },
-
-    downloadFile(url) {
-      let list = url.split("/");
-      let fileName = list[list.length - 1];
-      let params = {
-        resource: url
-      }
-      downloadResource(`/common/download/resource?resource=${params.resource}`, params, fileName)
-    },
-    openViewFile(url1) {
-      // let url= window.location.hostname+'/'+ url1
-      let url = '/api' + url1
-      // alert(url)
-      window.open(url, '_target')
-    },
-    openPolicyInfoUrl(url) {
-      window.open(url, '_target')
+      return dict[value] || value;
     }
-
   },
-
-
-
   created() {
-    //加载政策信息
-    let id = this.$route.query.id;
-    getPolicyManage(id).then(res => {
-      this.policyInfo = res.data
-      // this.tableData[0]=res.data
-      this.tableData.push(res.data)
-    })
-
-  }
-}
-
-
-
+    const id = this.$route.query.id;
+    const activity = this.$route.query.activity;
+    this.id = id
+    this.activityKey = activity
+    getPolicyManage(id).then((res) => {
+      this.policyInfo = res.data;
+    });
+    fetchPolicyData(id)
+    .then((res =>{
+      this.fileList = res.rows
+    }))
+  },
+};
 </script>
-<style lang="scss" scoped>
-.home {
-  background-color: #F4F5F7;
+
+<style scoped>
+.policy-page {
+  font-family: Arial, sans-serif;
+  background: #f9f9f9;
+  padding: 20px;
 }
-
-.el-header {
-  width: 100%;
-
-  margin: 0;
-  padding: 0;
-
-
+.main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background:#fff;
+  
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
-
-.el-main {
-  padding: 0;
-
-  .main {
-    width: 80%;
-    margin: 2rem auto;
-
-    .f1 {
-      background-color: #fff;
-      /* border: 1px solid #999; */
-      box-shadow: 2px 2px 2px 0px rgba(#e2e2e2, 0.4);
-      display: flex;
-      justify-content: space-between;
-
-      >div {
-        margin: 2rem 5rem;
-        font-size: 1.5rem;
-      }
-    }
-
-    .f2 {
-      background-color: #fff;
-      margin-top: 2rem;
-      /* border: 1px solid #999; */
-      box-shadow: 2px 2px 2px 0px rgba(#e6e6e6, 0.4);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-
-      .title {
-        font-size: 2rem;
-        font-weight: bold;
-        margin: 1rem;
-      }
-
-      hr {
-        width: 98%;
-        border: 1px solid #999;
-        margin: 0 auto;
-      }
-
-      .f21 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f22 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f23 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f24 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f25 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-          color: rgb(70, 107, 197);
-          cursor: pointer;
-          font-size: 1.5rem;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f26 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f27 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-      }
-
-      .f28 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-          margin-bottom: 1rem;
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-
-      }
-
-      .f29 {
-        margin: 1rem 0 2rem;
-
-        .top {
-          font-size: 1.5rem;
-          font-weight: bold;
-          padding-left: 2rem;
-          margin-bottom: 1rem;
-        }
-
-        .bottom {
-          width: 94%;
-          margin: 1rem auto 0;
-        }
-
-        div {
-          padding-left: 1rem;
-
-          a {
-            color: rgb(70, 107, 197);
-            margin-left: 5rem;
-            font-size: 16px;
-
-          }
-        }
-
-        span {
-          font-size: 16px;
-          margin-right: 5px;
-          font-weight: bold;
-          color: rgb(96, 144, 234);
-        }
-
-      }
-    }
-
-    .f3 {
-      display: flex;
-      margin: 2rem 0 10rem;
-      justify-content: center;
-
-      .left {
-        background-color: transparent;
-        color: rgb(253, 72, 72);
-        margin: 0 1rem;
-      }
-
-      .center {
-        width: 8rem;
-        height: 4rem;
-        background-color: rgb(20, 146, 255);
-        color: white;
-        border-radius: 0.5rem;
-        margin: 0 1rem;
-      }
-
-      .right {
-        width: 8rem;
-        height: 4rem;
-        background-color: rgb(236, 236, 236);
-        border-radius: 0.5rem;
-        margin: 0 1rem;
-      }
-    }
-
-  }
-
+.title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 10px;
 }
-
-
-.hr-dotted {
-  border: 0;
-  border-top: 1px dotted #e6e7e9;
+.subtitle {
+  font-size: 14px;
+  color: #888;
+  text-align: center;
+  margin-bottom: 20px;
 }
-
-.el-footer {
-  margin: 0;
-  padding: 0;
-
-  .foots {
-    width: 100%;
-    // margin-top:20rem;
-  }
+.section {
+  margin-bottom: 20px;
 }
-
-::v-deep .ql-size-huge {
-  font-size: 32px;
+.section h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
 }
-
-::v-deep .ql-size-large {
-  font-size: 18px;
+.section .content {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
 }
-
-::v-deep .ql-size-small {
-  font-size: 10px;
-}</style>
+.bullet {
+  color: #007BFF;
+  font-size: 15px;
+  margin-right: 15px;
+}
+.action-buttons {
+  text-align: center;
+  margin-top: 20px;
+}
+</style>

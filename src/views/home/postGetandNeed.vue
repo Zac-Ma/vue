@@ -1,0 +1,71 @@
+<template>
+    <div v-loading = "loading">
+        <MyHeader/>
+        <!-- 传递背景图片、标题和公司名称给子组件 -->
+        <navHeader
+          title="供需信息发布"
+        
+        />
+        
+        <InfoForm />
+       
+
+        <MyFoots/>
+    </div>
+</template>
+
+<script>
+import Cookies from "js-cookie";
+import navHeader from "@/components/resume/navHeader.vue";
+import MyHeader from '@/components/menhu/MyHeader.vue';
+import MyFoots from '@/components/menhu/MyFoots.vue';
+import InfoForm from '@/components/home/InfoForm.vue'
+import { difficultFill } from "@/api/myselfService/getlist";
+
+export default {
+  components: {
+    MyHeader,
+    navHeader,
+    MyFoots,
+    InfoForm
+  },
+  data() {
+    return {
+      loading: true,
+      challengeData: {},
+      companyName: Cookies.get('companyName'),
+      formdData: {}
+    };
+  },
+  mounted() {
+    const id = this.$route.params.id;
+    if (id) {
+      difficultFill(id)
+        .then((res) => {
+          this.loading = false;
+          
+          this.formdData = {
+            id: id,
+            ...this.challengeData
+          };
+        })
+        .catch((err) => {
+          console.error('数据获取失败', err);
+          this.loading = false;
+          this.$message.error('获取难题信息失败，请重试！');
+        });
+    } else {
+      this.loading = false;
+    }
+  }
+ 
+};
+</script>
+<style scoped>
+.content{
+    width: 800px;
+    margin: 0 auto;
+}
+
+
+</style>

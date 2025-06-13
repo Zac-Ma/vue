@@ -1,676 +1,676 @@
 <template>
-    <div class="app-container">
-
-        <div class="f1">
-            <div class="t"></div>
-            <div class="b">
-                <button class="f11" @click="submitData">保存</button>
-                <button class="f12" @click="changeActive(0)">返回</button>
-            </div>
-
-        </div>
-        <div class="f2">
-            <div class="title">基本信息</div>
-
-            <table align="center" class="xx">
-                <tr>
-                    <td class="t">政策名称</td>
-                    <td class="c">{{ projectBaseInfo.name }}</td>
-                    <td class="t">企业名称</td>
-                    <td class="c">{{ companyName }}</td>
-                </tr>
-                <tr>
-                    <td class="t">牵头单位</td>
-                    <td class="c">{{ selectDictLabel(dict.type.app_leading_department, projectBaseInfo.leading) }}</td>
-                    <td class="t">统一社会信用代码</td>
-                    <td class="c">{{ creditCode }}</td>
-                </tr>
-                <tr>
-                    <td class="t">联系人</td>
-                    <td class="c">{{ projectBaseInfo.contact }}</td>
-                    <td class="t">结束时间</td>
-                    <td class="c">{{ projectBaseInfo.indate }}</td>
-                </tr>
-
-            </table>
-
-        </div>
-
-        <div class="f3">
-            <div class="t">申报填报</div>
-            <el-form ref="form" :model="form" :rules="rules" label-width="80px" style="width: 95%;">
-                <el-form-item label="申报理由" prop="applicationDescription">
-                    <el-input v-model="form.applicationDescription" type="textarea" placeholder="请输入内容" />
-                </el-form-item>
-                <el-form-item label="现场照片" prop="photo">
-                    <image-upload v-model="form.photo" />
-                </el-form-item>
-                <el-form-item label="附件" prop="file">
-                    <el-table :data="tableData" border style="width: 100%;">
-                        <el-table-column label="序号" align="center" prop="value" />
-                        <el-table-column label="附件类型" align="center" prop="fileType" />
-                        <el-table-column label="模板下载" align="center" prop="down" />
-                        <el-table-column label="附件上传" align="center" prop="file" />
-                        <el-table-column label="上传时间" align="center" prop="createTime" />
-                        <el-table-column label="操作" align="center">
-                            <template slot-scope="scope">
-                                <el-button size="mini" type="text" icon="el-icon-edit"
-                                    @click="openDialog(scope.row)">上传附件</el-button>
-                                <el-button size="mini" type="text" icon="el-icon-delete"
-                                    @click="openDialog2(scope.row)">删除附件</el-button>
-                            </template>
-                        </el-table-column>
-                    </el-table>
-                </el-form-item>
-                <el-form-item label="承诺函" prop="commitmentFlag">
-                    <el-checkbox v-model="form.commitmentFlag">阅读并签署《承诺函》</el-checkbox>
-                </el-form-item>
-
-            </el-form>
-
-        </div>
-
-        <div class="f4">
-            <button class="f41" @click="submitData">保存草稿</button>
-            <button class="t" v-if="form.commitmentFlag" @click="submitData2">正式提交</button>
-            <button class="f" v-else>正式提交</button>
-            <button class="f43" @click="changeActive(0)">返回</button>
-        </div>
-
-        <!-- 上传附件对话框 -->
-        <el-dialog title="上传附件" :visible.sync="open" width="30%" append-to-body>
-            <el-form ref="form" :model="fileForm" label-width="120px">
-                <el-form-item label="资料类型" prop="fileType">
-                    <el-select v-model="fileForm.fileType" placeholder="请选择资料类型">
-                        <el-option v-for="dict in dict.type.app_project_file_type" :key="dict.value" :label="dict.label"
-                            :value="parseInt(dict.value)"></el-option>
-                    </el-select>
-                </el-form-item>
-
-                <el-form-item label="添加附件" prop="file">
-                    <file-upload v-model="fileForm.file" :fileType="['jpg', 'png', 'pdf']" :fileSize="10" :limit="1" />
-                </el-form-item>
-
-            </el-form>
-            <div slot="footer" class="dialog-footer">
-                <el-button type="primary" @click="uploadfile">确 定</el-button>
-                <el-button @click="cancel">取 消</el-button>
-            </div>
-        </el-dialog>
-
-        <!-- 删除附件对话框 -->
-        <el-dialog title="删除附件" :visible.sync="open2" width="30%" append-to-body>
-            <div v-for="item in tableData2" class="del">
-                <div class="fname">{{ item.fileName }}</div>
-                <el-button size="mini" type="text" icon="el-icon-delete" @click="delFile(item.id)">删除</el-button>
-            </div>
-            <div slot="footer" class="dialog-footer">
-                <el-button type="primary" @click="deletefile">返 回</el-button>
-                <!-- <el-button @click="cancel2">取 消</el-button> -->
-            </div>
-        </el-dialog>
-
+  <div class="policy-report" v-loading="loading">
+    <MyHeader />
+    <div class="top-background">
+      <img src="../../../assets/img/match_policy.jpg" alt="背景图片" class="background-img" />
     </div>
+
+    <div class="title-container">
+      <div class="title-wrapper">
+        <h3 class="title">政策服务申报</h3>
+        <div class="title-underline"></div>
+      </div>
+      <span class="company-name">{{ form.companyName }}</span>
+    </div>
+
+    <div class="basic-info">
+      <div class="info-header">
+        <span class="blue-dot"></span>
+        <h4 class="info-title">基本信息</h4>
+      </div>
+
+      <table class="custom-table">
+        <tr>
+          <td class="label bold">政策名称</td>
+          <td class="content">{{ projectBaseInfo.name }}</td>
+          <td class="label bold">服务对象</td>
+          <td class="content">{{ projectBaseInfo.serviceObject }}</td>
+        </tr>
+        <tr>
+          <td class="label bold">牵头单位</td>
+          <td class="content">{{ projectBaseInfo.leading }}</td>
+          <td class="label bold">联系人</td>
+          <td class="content">{{ projectBaseInfo.contact }}</td>
+        </tr>
+        <tr>
+          <td class="label bold">有效期</td>
+          <td class="content">{{ projectBaseInfo.indate }}</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table>
+
+      <div class="info-header" style="margin-top:30px">
+        <span class="blue-dot"></span>
+        <h4 class="info-title">申报信息</h4>
+      </div>
+
+      <div class="form-container">
+        <el-form 
+          :model="form" 
+          :rules="rules" 
+          ref="form" 
+          label-width="120px" 
+          class="custom-form">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="企业名称：" prop="companyName">
+                <el-select v-model="form.companyName" placeholder="请选择企业名称">
+                  <el-option
+                    v-for="option in companyOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="统一信用代码：" prop="creditCode">
+                <el-input v-model="form.creditCode" disabled></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="联系人：" prop="contactPerson">
+                <el-input v-model="form.contactPerson" placeholder="请输入联系人"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="联系电话：" prop="contactPhone">
+                <el-input v-model="form.contactPhone" placeholder="请输入联系电话"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+
+          <el-form-item label="申报理由：" prop="applicationReason">
+            <el-input
+              v-model="form.applicationReason"
+              type="textarea"
+              :rows="4"
+              placeholder="请输入申报理由"></el-input>
+          </el-form-item>
+
+          <el-form-item label="现场照片：" prop="uploadedImages">
+            <el-upload
+              class="upload-demo"
+              action="/dummy-url"
+              :http-request="customUpload"
+              :show-file-list="true"
+              list-type="picture-card"
+              :limit="1" 
+              :on-exceed="handleExceed">
+              <i class="el-icon-plus" v-if="uploadedImages.length === 0"></i>
+            </el-upload>
+          </el-form-item>
+
+          <el-form-item label="收款账户名称：" prop="accountName">
+            <el-input v-model="form.accountName" placeholder="请输入账户名称"></el-input>
+          </el-form-item>
+          <el-form-item label="收款银行卡号：" prop="bankCard">
+            <el-input v-model="form.bankCard" placeholder="请输入银行卡号"></el-input>
+          </el-form-item>
+          <el-form-item label="开户银行：" prop="bankName">
+            <el-input v-model="form.bankName" placeholder="请输入开户行名称"></el-input>
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <div class="info-header" style="margin-top:30px">
+        <span class="blue-dot"></span>
+        <h4 class="info-title">业务信息</h4>
+      </div>
+
+      <el-form 
+          :model="formData"
+          ref="formData"
+          label-width="120px" 
+          class="custom-form"
+          >
+
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="自定义字段:" prop="companyName">
+                <el-select v-model="form.companyName" placeholder="请选择企业名称">
+                  <el-option
+                    v-for="option in companyOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+          <el-form-item label="自定义字段:" :prop="dynamicFields[1]">
+            <el-input 
+              v-model="formData[dynamicFields[1]]" 
+              :placeholder="'请输入 ' + dynamicFields[1]"
+            ></el-input>
+          </el-form-item>
+        </el-col>
+        </el-row>
+
+          <el-form-item label="自定义字段:" :prop="dynamicFields[0]">
+            <el-input 
+              v-model="formData[dynamicFields[0]]" 
+              :placeholder="'请输入 ' + dynamicFields[0]"
+            ></el-input>
+          </el-form-item>
+    </el-form>
+
+
+
+      <div class="info-header" style="margin-top:30px">
+        <span class="blue-dot"></span>
+        <h4 class="info-title">申报材料</h4>
+      </div>
+
+      <div>
+        <el-table :data="attachmentList" border stripe style="width: 100%;">
+          <el-table-column label="序号" width="60" align="center">
+            <template #default="scope">
+              {{ scope.$index + 1 }}
+            </template>
+          </el-table-column>
+          <el-table-column label="附件类型" align="center" prop="fileType"></el-table-column>
+          <el-table-column label="上传附件" align="center">
+            <template #default="scope">
+              <span v-if="scope.row.name">
+                {{ scope.row.name }} ｜
+                <el-link type="primary" @click="removeFile(scope.$index)">删除</el-link>
+              </span>
+              <el-upload
+                v-else
+                action="/dummy-url"
+                class="upload-demo"
+                :http-request="fileUpload"
+                method="post"
+                :show-file-list="false"
+                :on-change="handleFileChange"
+                :accept="'.xlsx,.xls,.pdf'"
+                :data="{ index: scope.$index }"
+              >
+                <el-link type="primary">上传附件</el-link>
+              </el-upload>
+            </template>
+          </el-table-column>
+          <el-table-column label="模板下载" align="center">
+            <template #default="scope">
+              <el-link type="primary" @click="downloadTemplate(scope.row.url)">模板下载</el-link>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <div style="margin: 50px; text-align: center;">
+          <el-checkbox v-model="agreementChecked">
+            我已阅读并同意
+            <el-link type="primary">《申报承诺函》</el-link>
+          </el-checkbox>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center;" class="submitbtn">
+          <el-button @click="goBack">返回</el-button>
+          <el-button type="primary" :disabled="!agreementChecked" @click="handleSubmit">提交内容</el-button>
+        </div>
+      </div>
+    </div>
+
+    <MyFoots />
+  </div>
 </template>
-  
+
 <script>
-import { selectDictLabel, selectDictLabels } from '@/utils/ruoyi'
-import { getInfo } from '@/api/login'
-import { listProjectBaseInfo, listProjectCompanyLabel } from '@/api/menhu/industrialProject.js'
-
-import { listPolicyManage, getPolicyManage, delPolicyManage, addPolicyManage, updatePolicyManage } from "@/api/policy/PolicyManage";
-import { listPolicyDeclaration, getPolicyDeclaration, delPolicyDeclaration, addPolicyDeclaration, updatePolicyDeclaration } from "@/api/policy/policyDeclaration";
-
-import { listProjectAttachFile, getProjectAttachFile, delProjectAttachFile, addProjectAttachFile, updateProjectAttachFile } from "@/api/project/projectAttachFile";
-
-import { getNextFlowNodeByStart, getNextFlowNodeByStartNoForm } from "@/api/flowable/todo";
-import { definitionStart, flowXmlAndNode, definitionStartNoForm, definitionStartByBusinessKey } from "@/api/flowable/definition";
+import Cookies from "js-cookie";
+import MyHeader from "@/components/menhu/MyHeader.vue";
+import MyFoots from "@/components/menhu/MyFoots.vue";
+import { 
+  getPolicyManage, 
+  // getCreditcodes,
+  uploadFile,
+  fetchPolicyData,
+  submitPolicyData,
+  defination,
+  definationModify
+} from "@/api/policy/PolicyManage";
 
 export default {
-    dicts: ['app_leading_department', 'app_project_file_type'],
-    data() {
-        return {
-            companyName: null,
-            creditCode: null,
-            projectBaseInfo: {},
-            form: {},
-            rules: {},
-            tableData2: [],
-            tableData: [
-                {
-                    value: 1,
-                    fileType: '补助申请表',
-                    fileTypeId: 12,
-                    down: null,
-                    file: '',
-                    createTime: null,
-                },
-                {
-                    value: 2,
-                    fileType: '合同验收统计表',
-                    fileTypeId: 13,
-                    down: null,
-                    file: '',
-                    createTime: null,
-                },
-                {
-                    value: 3,
-                    fileType: '合同验收证明材料',
-                    fileTypeId: 14,
-                    down: null,
-                    file: '',
-                    createTime: null,
-                },
-                {
-                    value: 4,
-                    fileType: '承诺书',
-                    fileTypeId: 15,
-                    down: null,
-                    file: '',
-                    createTime: null,
-                },
-
-            ],
-            open: false,
-            open2: false,
-            openid: null,
-            isadd: true,//是否为新增
-            fileForm: {
-                fileType: null
+  components: {
+    MyHeader,
+    MyFoots,
+  },
+  data() {
+    return {
+      formData: {},
+      dynamicFields: [],
+      projectBaseInfo: {},
+      companyOptions: [],
+      uploadedImages: [],
+      loading: true,
+      attachmentList: [
+        { index: 1, type: "补助申请表", file: null, url: "" },
+        { index: 2, type: "合同验收统计表", file: null, url: "" },
+        { index: 3, type: "合同验收证明材料", file: null, url: "" },
+        { index: 4, type: "承诺书", file: null, url: "" },
+      ],
+      agreementChecked: false,
+      form: {
+        companyName: Cookies.get('companyName') || "",
+        creditCode: Cookies.get('creditCode') || "",
+        contactPerson: "",
+        contactPhone: "",
+        applicationReason: "",
+        accountName: "",
+        bankCard: "",
+        bankName: "",
+        userId: Cookies.get('userId') || "",
+        policyId: this.$route.query.id || "",
+        activityKey: this.$route.query.activityKey || "",
+      },
+      rules: {
+        companyName: [{ required: true, message: "请选择企业名称", trigger: "change" }],
+        contactPerson: [{ required: true, message: "请输入联系人", trigger: "blur" }],
+        contactPhone: [
+          { required: true, message: "请输入联系电话", trigger: "blur" },
+          { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号", trigger: "blur" },
+        ],
+        applicationReason: [{ required: true, message: "请输入申报理由", trigger: "blur" }],
+        accountName: [{ required: true, message: "请输入收款账户名称", trigger: "blur" }],
+        bankCard: [
+          { required: true, message: "请输入银行卡号", trigger: "blur" },
+          { pattern: /^\d{16,19}$/, message: "请输入正确的银行卡号", trigger: "blur" },
+        ],
+        bankName: [{ required: true, message: "请输入开户银行", trigger: "blur" }],
+        uploadedImages: [
+          {
+            validator: (rule, value, callback) => {
+              if (!this.uploadedImages.length || !this.uploadedImages[0].url) {
+                callback(new Error("请上传现场照片"));
+              } else {
+                callback();
+              }
             },
+            trigger: "change",
+          },
+        ],
+      }
+    };
+  },
+  created() {
+    this.initData();
+    
+  },
 
-            // 20231012 添加流程部分
-            deployId: "67501",  // 流程定义编号x
-            // procDefId: "flow_ut3rjrii:7:42504",  // 流程实例编号flow_9mccoabe:7:10076
-            procDefId: "flow_5hgdfk73",  // 流程实例编号flow_9mccoabe:7:10076
-            formConf: {}, // 默认表单数据
-            variables: [], // 流程变量数据
-            taskTitle: null,
-            taskOpen: false,
-            checkSendUser: false, // 是否展示人员选择模块
-            checkSendRole: false,// 是否展示角色选择模块
-            checkType: '', // 选择类型
-            checkValues: null, // 选中任务接收人员数据
-            formData: {}, // 填写的表单数据,
-            multiInstanceVars: '' // 会签节点
-        };
+ 
+  methods: {
+    async initData() {
+      this.loading = true;
+      try {
+        const policyRes = await getPolicyManage(this.form.policyId);
+        this.projectBaseInfo = policyRes.data;
+        
+        await this.fetchCompanyOptions(this.form.userId);
+        await this.fetchPolicyData(this.form.policyId);
+        
+        const activityId = this.$route.query.activityId || "";
+        this.formData.deploymentId = activityId;
+        const defRes = await defination(activityId);
+        // 提取动态参数名（从 __vModel__ 获取）
+        this.dynamicFields = defRes.data.fields.map(field => field.__vModel__ || `field_${index + 1}`);
+        
+        // 动态生成 formData
+        this.formData = this.dynamicFields.reduce((acc, field) => {
+          acc[field] = ''; // 初始化为空字符串
+          return acc;
+        }, {});
+
+
+      } catch (error) {
+        console.error("初始化失败:", error);
+      } finally {
+        this.loading = false;
+      }
     },
-    created() {
-        //回显基本信息
-        getInfo().then(res => {
-            this.companyName = res.user.companyName
-            this.creditCode = res.user.creditCode
 
 
-            return getPolicyManage(this.$route.query.policyId)
-
-        }).then(res => {
-            this.projectBaseInfo = res.data
-
-            //回显表单
-            listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                if (res.rows.length != 0) {
-                    this.isadd = false
-                    this.form = res.rows[0]
-                    this.form.commitmentFlag = JSON.parse(this.form.commitmentFlag) //string转Boolean
-
-                    //回显文件           
-                    for (let i = 0; i < this.tableData.length; i++) {
-                        listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: this.form.id, fileType: this.tableData[i].fileTypeId, }).then(res => {
-                            if (res.rows.length != 0) {
-                                let createTime = null
-                                for (let j = 0; j < res.rows.length; j++) {
-                                    this.tableData[i].file += res.rows[j].fileName;
-                                    this.tableData[i].file += '\n';
-
-                                    //取最晚的上传时间
-                                    if (new Date(res.rows[j].createTime) > new Date(createTime)) {
-                                        createTime = res.rows[j].createTime
-                                    }
-                                }
-                                this.tableData[i].createTime = createTime
-                            }
-
-                        })
-                    }
-                }
-            })
-
+    fetchPolicyData(policyId) {
+      if (!policyId) return Promise.resolve();
+      return fetchPolicyData(policyId)
+        .then((res) => {
+         if (res.rows.length > 0) {
+          this.attachmentList = res.rows.map((item, idx) => ({
+            index: idx + 1,
+            fileType: item.fileType, 
+            file: null,
+            url: item.url || "",
+            createBy: Cookies.get("userName") || "",
+            creditCode: Cookies.get("creditCode") || "",
+            policyId: item.policyId || "",
+            policyName: item.policyName || "",
+            policyTemplateId: item.id || "",
+            policyTemplateName: item.name || "",
+            companyName: Cookies.get("companyName") || "",
+          }));
+        } else {
+          console.warn("返回数据不含所需的模版信息，清空列表");
+          this.attachmentList = []; 
+        }
+              
         })
-
-
+        .catch((err) => {
+          console.error("数据获取失败:", err);
+          this.attachmentList = [];
+        });
     },
-    methods: {
-        changeActive(x) {
-            delete this.$route.query.policyId
-
-            this.$emit('changeActive', x)
-        },
-        //保存
-        submitData() {
-            this.$refs["form"].validate(valid => {
-                if (valid) {
-                    //新增
-                    if (this.isadd) {
-                        addPolicyDeclaration({
-                            name: this.projectBaseInfo.name,//政策名称
-                            companyName: this.companyName,//公司名称
-                            creditCode: this.creditCode,//统一社会信用代码
-                            projectId: this.$route.query.id,//项目id
-                            policyId: this.$route.query.policyId,//政策编码
-                            applicationDescription: this.form.applicationDescription,//申报理由
-                            photo: this.form.photo,//现场照片
-                            commitmentFlag: this.form.commitmentFlag,//承诺函状态
-                            state: -1,//审批状态，-1：草稿，0：提交审批，1：审批通过；2审批未通过；
-                        }).then(res => {
-                            this.$modal.msgSuccess("新增成功");
-                        })
-
-                    } else { //修改
-                        updatePolicyDeclaration({
-                            id: this.form.id,
-                            applicationDescription: this.form.applicationDescription,
-                            photo: this.form.photo,
-                            commitmentFlag: this.form.commitmentFlag,
-                            state: -1
-                        }).then(res => {
-                            this.$modal.msgSuccess("修改成功");
-                        })
-                    }
-                }
+    fetchCompanyOptions(userId) {
+      // if (!userId) return Promise.resolve();
+      // return getCreditcodes(userId)
+      //   .then((res) => {
+      //     if (res && Array.isArray(res.rows)) {
+      //       this.companyOptions = res.rows.map((item) => ({
+      //         label: item.companyName,
+      //         value: item.companyName,
+      //       }));
+      //     } else {
+      //       console.warn("返回数据不含有需要的数组");
+      //       this.companyOptions = [];
+      //     }
+      //   })
+      //   .catch((error) => {
+      //     console.error("请求数据失败:", error);
+      //     this.companyOptions = [];
+      //   });
+    },
+    customUpload(options) {
+      const { file, onSuccess, onError } = options;
+      const formData = new FormData();
+      formData.append('file', file);
+      uploadFile(formData)
+        .then((response) => {
+          const uploadedUrl = response.url;
+          if (uploadedUrl) {
+            this.$set(this.uploadedImages, 0, {
+              name: file.name,
+              url: uploadedUrl,
             });
-        },
-        //提交
-        submitData2() {
-            this.$refs["form"].validate(valid => {
-                if (valid) {
-                    //新增
-                    if (this.isadd) {
-                        addPolicyDeclaration({
-                            name: this.projectBaseInfo.name,//政策名称
-                            companyName: this.companyName,//公司名称
-                            creditCode: this.creditCode,//统一社会信用代码
-                            projectId: this.$route.query.id,//项目id
-                            policyId: this.$route.query.policyId,//政策编码
-                            applicationDescription: this.form.applicationDescription,//申报理由
-                            photo: this.form.photo,//现场照片
-                            commitmentFlag: this.form.commitmentFlag,//承诺函状态
-                            state: 0,//审批状态，-1：草稿，0：提交审批，1：审批通过；2审批未通过；
-                        }).then(res => {
-                            this.$modal.msgSuccess("新增成功");
-                        })
-
-                    } else { //修改
-                        updatePolicyDeclaration({
-                            id: this.form.id,
-                            applicationDescription: this.form.applicationDescription,
-                            photo: this.form.photo,
-                            commitmentFlag: this.form.commitmentFlag,
-                            state: 0
-                        }).then(res => {
-                            this.$modal.msgSuccess("修改成功");
-                        })
-                    }
-
-
-                    // this.deployId=22501;
-                    //   //  const variables = this.formData;
-                    //    const variables = this.form1;
-                    //    if (this.procDefId) {
-                    //      variables.variables = this.form1;
-                    //     // 启动流程并将表单数据加入流程变量
-                    //     definitionStartNoForm(this.procDefId).then(res => {
-                    //       this.$modal.msgSuccess(res.msg);
-                    //       this.goBack();
-                    //     })
-                    //   }
-                    // alert('1111');
-                    //20231012 添加启动流程代码
-                    this.form.id = this.projectBaseInfo.id;
-                    this.startFlow(this.form);
-                }
+            this.$refs.form.validateField('uploadedImages');
+            this.$message.success('文件上传成功！');
+            onSuccess(response);
+          }
+        })
+        .catch(onError);
+    },
+    fileUpload(options) {
+      const { file, onSuccess, onError, data } = options;
+      const index = data?.index ?? -1;
+      if (index === -1 || !this.attachmentList[index]) {
+        onError(new Error("无效 index"));
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", file);
+      uploadFile(formData)
+        .then((response) => {
+          const uploadedUrl = response.url;
+          if (uploadedUrl) {
+            this.$set(this.attachmentList, index, {
+              ...this.attachmentList[index],
+              name: file.name,
+              url: uploadedUrl,
             });
-        },
+            this.$message.success(`文件 "${file.name}" 上传成功！`);
+            onSuccess(response);
+          }
+        })
+        .catch((error) => {
+          this.$message.error("文件上传失败：" + (error.message || "未知错误"));
+          onError(error);
+        });
+    },
+    handleFileChange(file) {
+      // console.log("文件已选择：", file);
+    },
+    handleExceed() {
+      this.$message.warning("只能上传一张图片！");
+    },
+    downloadTemplate(templateUrl) {
+      if (!templateUrl) {
+        this.$message.error("模板下载链接不存在！");
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = templateUrl;
+      link.download = '';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+async handleSubmit() {
+  try {
+    const valid = await this.$refs.form.validate();
+    if (!valid) throw new Error("表单验证失败");
 
-        /** 申请流程表单数据提交 */
-        startFlow(formData) {
-            // 根据当前任务或者流程设计配置的下一步节点 todo 暂时未涉及到考虑网关、表达式和多节点情况
-            // getNextFlowNodeByStartNoForm({deploymentId: this.deployId,variables:formData.valData}).then(res => {
-            // getNextFlowNodeByStartNoForm({deploymentId: this.deployId,variables:formData}).then(res => {
-            getNextFlowNodeByStart({ deploymentId: this.deployId, variables: formData }).then(res => {
-                const data = res.data;
-                if (data) {
-                    this.formData = formData;
-                    if (data.dataType === 'dynamic') {
-                        if (data.type === 'assignee') { // 指定人员
-                            this.checkSendUser = true;
-                            this.checkType = "single";
-                        } else if (data.type === 'candidateUsers') {  // 候选人员(多个)
-                            this.checkSendUser = true;
-                            this.checkType = "multiple";
-                        } else if (data.type === 'candidateGroups') { // 指定组(所属角色接收任务)
-                            this.checkSendRole = true;
-                        } else { // 会签
-                            // 流程设计指定的 elementVariable 作为会签人员列表
-                            this.multiInstanceVars = data.vars;
-                            this.checkSendUser = true;
-                            this.checkType = "multiple";
-                        }
-                        this.taskOpen = true;
-                        this.taskTitle = "选择任务接收";
-                    } else {
-                        // const variables = this.formData.valData; //edit by huamf 20231115注销
-                        const variables = this.formData;
-                        console.log('variables' + variables);
-                        const formData = this.formData.formData;
-                        // formData.disabled = true;
-                        // formData.formBtns = false;
-                        if (this.procDefId) {
-                            variables.variables = formData;
-                            console.log('variables.variables' + variables.variables);
-                            // 启动流程并将表单数据加入流程变量
-                            // definitionStart(this.procDefId, JSON.stringify(variables)).then(res => {
-                            definitionStartByBusinessKey({ defId: this.procDefId, businessKey: '12', variables: "0" }).then(res => {
-                                this.$modal.msgSuccess(res.msg);
-                                this.goBack();
-                            })
-                        }
-                    }
-                }
-            })
-        },
-
-        openDialog(row) {
-            this.openid = row.value
-            this.open = true
-
-            this.fileForm = {}
-            this.fileForm.fileType = this.tableData[this.openid - 1].fileTypeId
-        },
-
-        openDialog2(row) {
-            this.open2 = true
-            this.openid = row.value
-            //重置tableData
-            this.tableData2 = []
-
-            listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                if (res.rows.length != 0) {
-                    listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: res.rows[0].id, fileType: this.tableData[this.openid - 1].fileTypeId }).then(res => {
-                        this.tableData2 = res.rows
-                    })
-                }
-
-            })
-
-        },
-
-        cancel() {
-            this.open = false
-            this.fileForm = {}
-        },
-
-
-        uploadfile() {
-            if (this.isadd) {
-                //不存在政策申报字段则先新增
-                addPolicyDeclaration({ name: this.projectBaseInfo.name, companyName: this.companyName, creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                    this.isadd = false
-                    //新增后再次查询
-                    listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                        let businessId = res.rows[0].id
-
-                        let params = {
-                            companyName: this.companyName,
-                            creditCode: this.creditCode,
-                            projectId: this.$route.query.id,
-                            fileName: this.fileForm.file.split('/')[this.fileForm.file.split('/').length - 1],
-                            filePath: this.fileForm.file,
-                            fileType: this.fileForm.fileType,
-                            businessType: 4,
-                            businessId: businessId,
-                        }
-                        addProjectAttachFile(params).then(response => {
-                            this.$modal.msgSuccess("上传成功");
-                            this.open = false;
-
-                            //回显文件           
-                            for (let i = 0; i < this.tableData.length; i++) {
-                                this.tableData[i].file = ''
-                                this.tableData[i].createTime = ''
-                            }
-
-                            for (let i = 0; i < this.tableData.length; i++) {
-                                listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: businessId, fileType: this.tableData[i].fileTypeId, }).then(res => {
-                                    if (res.rows.length != 0) {
-                                        let createTime = null
-                                        for (let j = 0; j < res.rows.length; j++) {
-                                            this.tableData[i].file += res.rows[j].fileName;
-                                            this.tableData[i].file += '\n';
-
-                                            //取最晚的上传时间
-                                            if (new Date(res.rows[j].createTime) > new Date(createTime)) {
-                                                createTime = res.rows[j].createTime
-                                            }
-                                        }
-                                        this.tableData[i].createTime = createTime
-                                    }
-
-                                })
-                            }
-                        });
-                    })
-                })
-            } else {
-                listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                    let businessId = res.rows[0].id
-
-                    let params = {
-                        companyName: this.companyName,
-                        creditCode: this.creditCode,
-                        projectId: this.$route.query.id,
-                        fileName: this.fileForm.file.split('/')[this.fileForm.file.split('/').length - 1],
-                        filePath: this.fileForm.file,
-                        fileType: this.fileForm.fileType,
-                        businessType: 4,
-                        businessId: businessId,
-                    }
-                    addProjectAttachFile(params).then(response => {
-                        this.$modal.msgSuccess("上传成功");
-                        this.open = false;
-
-                        //回显文件           
-                        for (let i = 0; i < this.tableData.length; i++) {
-                            this.tableData[i].file = ''
-                            this.tableData[i].createTime = ''
-                        }
-
-                        for (let i = 0; i < this.tableData.length; i++) {
-                            listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: businessId, fileType: this.tableData[i].fileTypeId, }).then(res => {
-                                if (res.rows.length != 0) {
-                                    let createTime = null
-                                    for (let j = 0; j < res.rows.length; j++) {
-                                        this.tableData[i].file += res.rows[j].fileName;
-                                        this.tableData[i].file += '\n';
-
-                                        //取最晚的上传时间
-                                        if (new Date(res.rows[j].createTime) > new Date(createTime)) {
-                                            createTime = res.rows[j].createTime
-                                        }
-                                    }
-                                    this.tableData[i].createTime = createTime
-                                }
-
-                            })
-                        }
-                    });
-                })
-            }
-
-
-        },
-
-
-        delFile(id) {
-            delProjectAttachFile(id).then(res => {
-                listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                    if (res.rows.length != 0) {
-                        listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: res.rows[0].id, fileType: this.tableData[this.openid - 1].fileTypeId }).then(res => {
-                            this.tableData2 = res.rows
-                        })
-                    }
-
-                })
-            })
-        },
-
-        deletefile() {
-            this.open2 = false
-
-            listPolicyDeclaration({ creditCode: this.creditCode, projectId: this.$route.query.id, policyId: this.$route.query.policyId }).then(res => {
-                //回显文件
-                for (let i = 0; i < this.tableData.length; i++) {
-                    this.tableData[i].file = ''
-                    this.tableData[i].createTime = ''
-                }
-
-                for (let i = 0; i < this.tableData.length; i++) {
-                    listProjectAttachFile({ creditCode: this.creditCode, projectId: this.$route.query.id, businessType: 4, businessId: this.form.id, fileType: this.tableData[i].fileTypeId, }).then(res => {
-                        if (res.rows.length != 0) {
-                            let createTime = null
-                            for (let j = 0; j < res.rows.length; j++) {
-                                this.tableData[i].file += res.rows[j].fileName;
-                                this.tableData[i].file += '\n';
-
-                                //取最晚的上传时间
-                                if (new Date(res.rows[j].createTime) > new Date(createTime)) {
-                                    createTime = res.rows[j].createTime
-                                }
-                            }
-                            this.tableData[i].createTime = createTime
-                        }
-
-                    })
-                }
-            })
-        },
+    const missingAttachments = this.attachmentList.filter(item => !item.name);
+    if (missingAttachments.length > 0) {
+      throw new Error(`请上传以下附件：${missingAttachments.map(item => item.fileType).join("、")}`);
     }
+
+    
+    const formSubData = {
+      variables: {
+            [this.dynamicFields[0]]: this.formData[this.dynamicFields[0]] || '',
+            [this.dynamicFields[1]]: this.formData[this.dynamicFields[1]] || ''
+          },
+      deploymentId:this.$route.query.activityId
+    }
+    
+    await definationModify(formSubData);
+
+    const policyDeclaration = this.buildPolicyDeclaration();
+    const response = await submitPolicyData(policyDeclaration);
+
+    if (response.code === 200) {
+      this.$message.success("新增政策成功！");
+      this.resetForm();
+      await this.fetchPolicyData(this.form.policyId);
+    } else {
+      throw new Error(response.msg || "新增政策失败，请重试！");
+    }
+  } catch (error) {
+    this.$message.error(error.message || "提交失败");
+  }
+},
+buildPolicyDeclaration() {
+      return {
+        name: this.projectBaseInfo.name,
+        companyName: this.form.companyName,
+        creditCode: this.form.creditCode,
+        applicationDescription: this.form.applicationReason,
+        contact: this.projectBaseInfo.contact,
+        hotline: this.form.contactPhone,
+        receiveAccountName: this.form.accountName,
+        receiveBankCardnum: this.form.bankCard,
+        openAccountBank: this.form.bankName,
+        photo: this.uploadedImages[0]?.url || "",
+        policyId: Number(this.form.policyId || 1),
+        activityKey: this.form.activityKey,
+        createBy: Cookies.get("userName"),
+        userId: Cookies.get("userId"),
+        policyDeclarationAttachments: this.attachmentList,
+         variables: {
+            [this.dynamicFields[0]]: this.formData[this.dynamicFields[0]] || '',
+            [this.dynamicFields[1]]: this.formData[this.dynamicFields[1]] || ''
+          },
+      };
+    },
+    resetForm() {
+      this.$refs.form.resetFields();
+      this.uploadedImages = [];
+      this.attachmentList = [
+        { index: 1, type: "补助申请表", file: null, url: "" },
+        { index: 2, type: "合同验收统计表", file: null, url: "" },
+        { index: 3, type: "合同验收证明材料", file: null, url: "" },
+        { index: 4, type: "承诺书", file: null, url: "" },
+      ];
+    },
+    goBack() {
+      this.$router.go(-1);
+    },
+    removeFile(index) {
+      this.$confirm("确定要删除该附件吗？", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+      })
+        .then(() => {
+          this.$set(this.attachmentList, index, {
+            ...this.attachmentList[index],
+            name: null,
+            url: "",
+          });
+          this.$message.success("附件已删除");
+        })
+        .catch(() => {
+          this.$message.info("已取消删除");
+        });
+    },
+  },
 };
 </script>
-  
 
-<style lang="scss" scoped>
-.f1 {
-    display: flex;
-    justify-content: space-between;
-
-    .t {
-        width: 50%;
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .b {
-        width: 25%;
-
-        button {
-            background-color: white;
-            color: rgb(20, 146, 255);
-            border: 1px solid rgb(20, 146, 255);
-            width: 40%;
-            margin: 0 1rem;
-            height: 3.5rem;
-            font-size: 1.5rem;
-            border-radius: 1rem;
-        }
-    }
-
+<style scoped>
+/* 页面背景样式 */
+.policy-report {
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+  padding-bottom: 20px;
 }
 
-.f2 {
-    width: 100%;
-    margin-bottom: 3rem;
-
-    table {
-        border-collapse: collapse;
-    }
-
-    table,
-    table tr th,
-    table tr td {
-        border: 1px solid rgb(215, 215, 215);
-    }
-
-    .title {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin-bottom: 2rem;
-    }
-
-    .xx {
-        width: 95%;
-
-        .t {
-            width: 10%;
-            padding: 1rem;
-            text-align: center;
-            background-color: rgb(242, 242, 242);
-        }
-
-        .c {
-            width: 40%;
-            padding: 1rem;
-            text-align: center;
-        }
-    }
+/* 顶部背景样式 */
+.top-background {
+  position: relative;
+  background-color: #e0e0e0;
+}
+.background-img {
+  background-size: cover;
+  height: 160px;
+  width: 100%;
 }
 
-.f3 {
-    width: 100%;
-
-    .t {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin-bottom: 2rem;
-    }
-
+/* 标题部分样式 */
+.title-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background-color: #ffffff;
+  position: relative;
+  border-bottom: 2px solid #eeeeee;
+  margin: -30px auto 0;
+  border-radius: 8px;
+  width: 800px;
+}
+.title-wrapper {
+  position: relative;
+}
+.title {
+  font-size: 16px;
+  /* font-weight: bold; */
+  color: #007bff; /* 蓝色字体 */
+  margin: 0;
+}
+.title-underline {
+  width: 97px; /* 下划线宽度 */
+  height: 4px; /* 下划线高度 */
+  background-color: #007bff; /* 蓝色 */
+  position: absolute;
+  bottom: -21px; /* 下划线距离标题的距离 */
+  left: 0;
+  z-index: 0;
+}
+.company-name {
+  font-size: 14px;
+  color: #666666;
+  white-space: nowrap;
 }
 
-.f4 {
-    width: 35%;
-    margin: 0 auto;
-
-    button {
-        background-color: white;
-        color: rgb(20, 146, 255);
-        border: 1px solid rgb(20, 146, 255);
-        width: 25%;
-        margin: 0 1rem;
-        height: 3.5rem;
-        font-size: 1.5rem;
-        border-radius: 1rem;
-    }
-
-    .t {
-        background-color: rgb(20, 146, 255);
-        color: white;
-    }
-
-    .f {
-        background-color: rgb(238, 238, 238);
-        color: rgb(178, 178, 178);
-        border: 1px solid rgb(178, 178, 178);
-    }
+/* 基本信息部分样式 */
+.basic-info {
+  padding: 20px 0;
+  width: 800px;
+  margin:10px auto;
+}
+.info-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.blue-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #007bff; /* 蓝色圆点 */
+  margin-right: 10px;
+}
+.info-title {
+  font-size: 16px;
+  /* font-weight: bold; */
+  color: #333333;
+  margin: 10px 0 10px 18px;
 }
 
-.del {
-    width: 80%;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
+/* 表格样式 */
+.el-table {
+  margin-top: 10px;
 }
 
-::v-deep .el-table .cell {
-    white-space: pre-line;
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.custom-table td {
+  padding: 12px;
+  border: 1px solid #e4e4e4;
+  font-size: 14px;
+  color: #333;
+  vertical-align: middle;
+}
+
+.custom-table .label {
+  background-color: #f9f9f9; /* 浅灰背景 */
+  text-align: center;
+  width: 25%;
+}
+
+.custom-table .content {
+  text-align: center;
+  color: #333;
+  width: 25%;
+}
+
+.custom-table .bold {
+  color: #000; /* 加深字段颜色 */
+}
+.form-container {
+  background: #fff;
+}
+.custom-form {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.el-form-item {
+  margin-bottom: 20px;
+}
+
+.el-link {
+  margin-right: 10px;
+}
+.el-table {
+  text-align: center; /* 全局居中 */
+}
+.submitbtn button{
+    width: 180px;
 }
 </style>

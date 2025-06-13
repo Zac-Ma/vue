@@ -1,209 +1,273 @@
 <template>
-  <div class="register">
-    <el-form ref="registerForm" :model="registerForm" :rules="registerRules" class="register-form">
-      <h3 class="title">绍兴市江西安福高新区</h3>
-      <el-form-item prop="username">
-        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="账号">
-          <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="password">
-        <el-input
-          v-model="registerForm.password"
-          type="password"
-          auto-complete="off"
-          placeholder="密码"
-          @keyup.enter.native="handleRegister"
-        >
-          <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="confirmPassword">
-        <el-input
-          v-model="registerForm.confirmPassword"
-          type="password"
-          auto-complete="off"
-          placeholder="确认密码"
-          @keyup.enter.native="handleRegister"
-        >
-          <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="code" v-if="captchaEnabled">
-        <el-input
-          v-model="registerForm.code"
-          auto-complete="off"
-          placeholder="验证码"
-          style="width: 63%"
-          @keyup.enter.native="handleRegister"
-        >
-          <svg-icon slot="prefix" icon-class="validCode" class="el-input__icon input-icon" />
-        </el-input>
-        <div class="register-code">
-          <img :src="codeUrl" @click="getCode" class="register-code-img"/>
-        </div>
-      </el-form-item>
-      <el-form-item style="width:100%;">
-        <el-button
-          :loading="loading"
-          size="medium"
-          type="primary"
-          style="width:100%;"
-          @click.native.prevent="handleRegister"
-        >
-          <span v-if="!loading">注 册</span>
-          <span v-else>注 册 中...</span>
-        </el-button>
-        <div style="float: right;">
-          <router-link class="link-type" :to="'/login'">使用已有账户登录</router-link>
-        </div>
-      </el-form-item>
-    </el-form>
-    <!--  底部  -->
-    <div class="el-register-footer">
-      <span>Copyright © 2018-2023 SJY All Rights Reserved.</span>
+  <div class="register-container">
+    <!-- 注册表单 -->
+    <div class="register-box">
+      <!-- 蓝色顶部线段 -->
+      <div class="blue-line"></div>
+
+      <!-- 表单标题 -->
+      <h2 class="form-title">新用户注册</h2>
+
+      <!-- 表单内容 -->
+      <el-form :model="registerForm" :rules="registerRules" ref="registerForm" label-width="100px">
+        <!-- 手机号 -->
+        <el-form-item label="手机号：" prop="phone">
+          <el-input v-model="registerForm.phone" placeholder="请输入手机号" class="custom-input"></el-input>
+        </el-form-item>
+
+        <!-- 短信验证码 -->
+        <el-form-item label="短信验证码：" prop="code">
+          <div class="code-input-wrapper">
+            <el-input
+              v-model="registerForm.smsCode"
+              placeholder="请输入验证码"
+              class="custom-input code-input"
+            ></el-input>
+            <el-button
+              type="primary"
+              class="code-button"
+              @click="sendCode"
+              :disabled="countdown > 0"
+            >
+              {{ countdown > 0 ? `${countdown}s` : "获取验证码" }}
+            </el-button>
+          </div>
+        </el-form-item>
+
+        <!-- 真实姓名 -->
+        <el-form-item label="真实姓名：" prop="userName">
+          <el-input v-model="registerForm.userName" placeholder="请输入真实姓名" class="custom-input"></el-input>
+        </el-form-item>
+
+        <!-- 身份证号 -->
+        <el-form-item label="身份证号：" prop="identityCardNumber">
+          <el-input v-model="registerForm.identityCardNumber" placeholder="请输入身份证号" class="custom-input"></el-input>
+        </el-form-item>
+
+        <!-- 登录密码 -->
+        <el-form-item label="登录密码：" prop="password">
+          <el-input 
+            v-model="registerForm.password" 
+            placeholder="请设置登录密码" 
+            show-password 
+            class="custom-input"
+          ></el-input>
+        </el-form-item>
+
+        <!-- 确认密码 -->
+        <el-form-item label="确认密码：" prop="confirmPassword">
+          <el-input 
+            v-model="registerForm.confirmPassword" 
+            placeholder="请确认登录密码" 
+            show-password 
+            class="custom-input"
+          ></el-input>
+        </el-form-item>
+
+        <!-- 提交按钮 -->
+        <el-button  type="primary" class="submit-button" @click="submitForm">立即注册</el-button>
+        
+      </el-form>
+
+      <!-- 返回登录 -->
+      <div class="back-login" @click="goBackLogin">返回登录</div>
     </div>
   </div>
 </template>
 
 <script>
-import { getCodeImg, register } from "@/api/login";
+import { sendSmsRegister, register } from "@/api/login";
 
 export default {
   name: "Register",
   data() {
-    const equalToPassword = (rule, value, callback) => {
+    return {
+      countdown: 0, // 倒计时变量
+      registerForm: {
+        phone: "",
+        userName: "",
+        identityCardNumber: "",
+        password: "",
+        confirmPassword: "",
+        smsCode: "",
+      },
+      registerRules: {
+        phone: [
+          { required: true, trigger: "blur", message: "请输入手机号" },
+          { pattern: /^[0-9]{11}$/, message: "请输入有效的手机号", trigger: "blur" },
+        ],
+        smsCode: [
+          { required: true, trigger: "change", message: "请输入验证码" },
+        ],
+        userName: [
+          { required: true, trigger: "blur", message: "请输入真实姓名" },
+        ],
+        identityCardNumber: [
+          { required: true, trigger: "blur", message: "请输入身份证号" },
+        ],
+        password: [
+          { required: true, trigger: "blur", message: "请输入密码" },
+          { min: 6, max: 20, message: "密码长度在 6 到 20 个字符之间", trigger: "blur" },
+        ],
+        confirmPassword: [
+          { required: true, trigger: "blur", message: "请确认密码" },
+          { validator: this.equalToPassword, trigger: "blur" },
+        ],
+      },
+    };
+  },
+  methods: {
+    // 密码确认验证
+    equalToPassword(rule, value, callback) {
       if (this.registerForm.password !== value) {
         callback(new Error("两次输入的密码不一致"));
       } else {
         callback();
       }
-    };
-    return {
-      codeUrl: "",
-      registerForm: {
-        username: "",
-        password: "",
-        confirmPassword: "",
-        code: "",
-        uuid: ""
-      },
-      registerRules: {
-        username: [
-          { required: true, trigger: "blur", message: "请输入您的账号" },
-          { min: 2, max: 20, message: '用户账号长度必须介于 2 和 20 之间', trigger: 'blur' }
-        ],
-        password: [
-          { required: true, trigger: "blur", message: "请输入您的密码" },
-          { min: 5, max: 20, message: '用户密码长度必须介于 5 和 20 之间', trigger: 'blur' }
-        ],
-        confirmPassword: [
-          { required: true, trigger: "blur", message: "请再次输入您的密码" },
-          { required: true, validator: equalToPassword, trigger: "blur" }
-        ],
-        code: [{ required: true, trigger: "change", message: "请输入验证码" }]
-      },
-      loading: false,
-      captchaEnabled: true
-    };
-  },
-  created() {
-    this.getCode();
-  },
-  methods: {
-    getCode() {
-      getCodeImg().then(res => {
-        this.captchaEnabled = res.captchaEnabled === undefined ? true : res.captchaEnabled;
-        if (this.captchaEnabled) {
-          this.codeUrl = "data:image/gif;base64," + res.img;
-          this.registerForm.uuid = res.uuid;
+    },
+    
+    // 获取验证码
+    sendCode() {
+      if (!this.registerForm.phone) {
+        this.$message.error("请输入手机号");
+        return;
+      }
+
+      // 调用发送验证码接口
+      sendSmsRegister(this.registerForm.phone).then((res) => {
+        if (res.code ==200) {
+          this.startCountdown();
+        } else {
+          this.$message.error("发送验证码失败");
         }
       });
     },
-    handleRegister() {
-      this.$refs.registerForm.validate(valid => {
+
+    // 启动倒计时
+    startCountdown() {
+      this.countdown = 60;
+      const interval = setInterval(() => {
+        this.countdown--;
+        if (this.countdown <= 0) {
+          clearInterval(interval);
+        }
+      }, 1000);
+    },
+
+    // 提交表单
+    submitForm() {
+      this.$refs.registerForm.validate((valid) => {
         if (valid) {
-          this.loading = true;
-          register(this.registerForm).then(res => {
-            const username = this.registerForm.username;
-            this.$alert("<font color='red'>恭喜你，您的账号 " + username + " 注册成功！</font>", '系统提示', {
-              dangerouslyUseHTMLString: true,
-              type: 'success'
-            }).then(() => {
-              this.$router.push("/login");
-            }).catch(() => {});
-          }).catch(() => {
-            this.loading = false;
-            if (this.captchaEnabled) {
-              this.getCode();
+          const formData = {
+            ...this.registerForm,
+            smsCode: this.registerForm.smsCode, // 添加短信验证码
+          };
+          register(formData).then((res) => {
+            if (res.code == 200) {
+              this.$message.success("注册成功！");
+              this.$router.push("/login"); // 跳转到登录页面
+            } else {
+              this.$message.error(res.message || "注册失败");
             }
-          })
+          }).catch((error) => {
+            this.$message.error(error.message || "注册失败");
+          });
         }
       });
-    }
-  }
+    },
+
+    // 返回登录页面
+    goBackLogin() {
+      this.$router.push("/login");
+    },
+  },
 };
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
-.register {
+
+
+<style scoped>
+.el-form-item {
+  margin-bottom: 0; /* 取消底部间距 */
+}
+.register-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
-  background-size: cover;
-}
-.title {
-  margin: 0px auto 30px auto;
-  text-align: center;
-  color: #707070;
+  height: 100vh;
+  background:url(../assets/images/login_bg.png)
 }
 
-.register-form {
-  border-radius: 6px;
-  background: #ffffff;
-  width: 400px;
-  padding: 25px 25px 5px 25px;
-  .el-input {
-    height: 38px;
-    input {
-      height: 38px;
-    }
-  }
-  .input-icon {
-    height: 39px;
-    width: 14px;
-    margin-left: 2px;
-  }
-}
-.register-tip {
-  font-size: 13px;
+.register-box {
+  width: 420px;
+  padding: 30px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
   text-align: center;
-  color: #bfbfbf;
+  position: relative;
 }
-.register-code {
-  width: 33%;
-  height: 38px;
-  float: right;
-  img {
-    cursor: pointer;
-    vertical-align: middle;
-  }
+
+.blue-line {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 4px;
+  background-color: #409eff;
+  border-radius: 2px;
 }
-.el-register-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  text-align: center;
+
+.form-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.custom-input {
+  height: 42px;
+}
+
+.code-input-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.code-input {
+  flex: 1;
+}
+
+.code-button {
+  margin-left: 10px;
+  height: 42px;
+  font-size: 14px;
+  background-color: #409eff;
+  border-radius: 4px;
   color: #fff;
-  font-family: Arial;
-  font-size: 12px;
-  letter-spacing: 1px;
 }
-.register-code-img {
-  height: 38px;
+
+.submit-button {
+  width: 100%;
+  height: 45px;
+  font-size: 16px;
+  background-color: #409eff;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.submit-button:hover {
+  background-color: #66b1ff;
+}
+
+.back-login {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #409eff;
+  cursor: pointer;
+}
+
+.back-login:hover {
+  text-decoration: underline;
 }
 </style>

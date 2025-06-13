@@ -31,207 +31,20 @@ import Layout from "@/layout";
 // 公共路由
 export const constantRoutes = [
   //门户
-  {
-    path: "/publicService/register",
-    name: "/publicService/register",
-    hidden: true,
-    meta: {
-      title: "注册",
-    },
-    component: () => import("@/views/publicService/register.vue"),
-  },
-  {
-    path: "/publicService/registerMobile",
-    name: "/publicService/registerMobile",
-    hidden: true,
-    meta: {
-      title: "注册移动端",
-    },
-    component: () => import("@/views/publicService/registerMobile.vue"),
-  },
+ 
   {
     path: "/home",
     name: "home",
     hidden: true,
     component: () => import("@/views/HomeView.vue"),
   },
-  {
-    path: "/homeMobile",
-    name: "homeMobile",
-    hidden: true,
-    component: () => import("@/views/HomeViewMobile.vue"),
-  },
-  {
-    path: "/publicService/service",
-    name: "/publicService/service",
-    hidden: true,
-    meta: {
-      title: "服务商",
-    },
-    component: () => import("../views/publicService/service.vue"),
-  },
-  {
-    path: "/publicService/servicedbdetail",
-    name: "/publicService/servicedbdetail",
-    hidden: true,
-    meta: {
-      title: "对比详情",
-    },
-    component: () => import("../views/publicService/servicedbdetail.vue"),
-  },
-  {
-    path: "/publicService/serviceMobile",
-    name: "/publicService/serviceMobile",
-    hidden: true,
-    meta: {
-      title: "服务商移动端",
-    },
-    component: () => import("../views/publicService/serviceMobile.vue"),
-  },
-  {
-    path: "/publicService/serviceDetail",
-    name: "/publicService/serviceDetail",
-    hidden: true,
-    meta: {
-      title: "服务商详情",
-    },
-    component: () => import("../views/publicService/serviceDetail.vue"),
-  },
-  {
-    path: "/publicService/serviceDetailMobile",
-    name: "/publicService/serviceDetailMobile",
-    hidden: true,
-    meta: {
-      title: "服务商详情移动端",
-    },
-    component: () => import("../views/publicService/serviceDetailMobile.vue"),
-  },
-  {
-    path: "/publicService/products",
-    name: "/publicService/products",
-    hidden: true,
-    meta: {
-      title: "产品服务",
-    },
-    component: () => import("../views/publicService/products.vue"),
-  },
-  {
-    path: "/publicService/productsMobile",
-    name: "/publicService/productsMobile",
-    hidden: true,
-    meta: {
-      title: "产品服务移动端",
-    },
-    component: () => import("../views/publicService/productsMobile.vue"),
-  },
-  {
-    path: "/publicService/productsDetail",
-    name: "/publicService/productsDetail",
-    hidden: true,
-    meta: {
-      title: "产品服务详情",
-    },
-    component: () => import("../views/publicService/productsDetail.vue"),
-  },
-  {
-    path: "/publicService/productsDetailMobile",
-    name: "/publicService/productsDetailMobile",
-    hidden: true,
-    meta: {
-      title: "产品服务详情移动端",
-    },
-    component: () => import("../views/publicService/productsDetailMobile.vue"),
-  },
-  {
-    path: "/publicService/scheme",
-    name: "/publicService/scheme",
-    hidden: true,
-    meta: {
-      title: "解决方案",
-    },
-    component: () => import("../views/publicService/scheme.vue"),
-  },
-  {
-    path: "/publicService/schemeMobile",
-    name: "/publicService/schemeMobile",
-    hidden: true,
-    meta: {
-      title: "解决方案移动端",
-    },
-    component: () => import("../views/publicService/schemeMobile.vue"),
-  },
-  {
-    path: "/publicService/schemeDetail",
-    name: "/publicService/schemeDetail",
-    hidden: true,
-    meta: {
-      title: "找方案详情",
-    },
-    component: () => import("../views/publicService/schemeDetail.vue"),
-  },
-  {
-    path: "/publicService/schemeDetailMobile",
-    name: "/publicService/schemeDetailMobile",
-    hidden: true,
-    meta: {
-      title: "找方案详情移动端",
-    },
-    component: () => import("../views/publicService/schemeDetailMobile.vue"),
-  },
-  {
-    path: "/publicService/project",
-    name: "/publicService/project",
-    hidden: true,
-    meta: {
-      title: "项目案例",
-    },
-    component: () => import("../views/publicService/project.vue"),
-  },
-  {
-    path: "/publicService/projectMobile",
-    name: "/publicService/projectMobile",
-    hidden: true,
-    meta: {
-      title: "项目案例移动端",
-    },
-    component: () => import("../views/publicService/projectMobile.vue"),
-  },
-  {
-    path: "/publicService/projectDetail",
-    name: "/publicService/projectDetail",
-    hidden: true,
-    meta: {
-      title: "项目案例详情",
-    },
-    component: () => import("../views/publicService/projectDetail.vue"),
-  },
-  {
-    path: "/publicService/projectDetailMobile",
-    name: "/publicService/projectDetailMobile",
-    hidden: true,
-    meta: {
-      title: "项目案例详情移动端",
-    },
-    component: () => import("../views/publicService/projectDetailMobile.vue"),
-  },
-  {
-    path: "/publicService/contact",
-    name: "/publicService/contact",
-    hidden: true,
-    meta: {
-      title: "立即联系",
-    },
-    component: () => import("../views/publicService/contact.vue"),
-  },
-  {
-    path: "/publicService/contactMobile",
-    name: "/publicService/contactMobile",
-    hidden: true,
-    meta: {
-      title: "立即联系移动端",
-    },
-    component: () => import("../views/publicService/contactMobile.vue"),
-  },
+  
+ 
+  
+  
+  
+  
+  
   {
     path: "/publicService/policy",
     name: "/publicService/policy",
@@ -241,9 +54,11 @@ export const constantRoutes = [
     },
     component: () => import("../views/publicService/policy.vue"),
   },
+
+
   {
     path: "/publicService/policyDetail",
-    name: "/publicService/policyDetail",
+    name: "policyDetail",
     hidden: true,
     meta: {
       title: "政策详情",
@@ -259,24 +74,8 @@ export const constantRoutes = [
     },
     component: () => import("../views/publicService/policyMobile.vue"),
   },
-  {
-    path: "/publicService/policyDetailMobile",
-    name: "/publicService/policyDetailMobile",
-    hidden: true,
-    meta: {
-      title: "政策详情移动端",
-    },
-    component: () => import("../views/publicService/policyDetailMobile.vue"),
-  },
-  {
-    path: "/publicService/need",
-    name: "/publicService/need",
-    hidden: true,
-    meta: {
-      title: "数改需求",
-    },
-    component: () => import("../views/publicService/need.vue"),
-  },
+ 
+ 
   {
     path: "/publicService/needDetail",
     name: "/publicService/needDetail",
@@ -558,6 +357,389 @@ export const constantRoutes = [
     },
     component: () => import("../views/industrialProject/projectAllInfo.vue"),
   },
+
+  // 政策服务
+
+  {
+    path: "/myProjectPolicy", // 首页
+    name: "政策服务", // 路由名称
+    component: () => import("@/components/menhu/project/myProjectPolicy.vue"), // 引入 job/index.vue 文件作为组件
+    
+  },
+
+  //政策申报
+
+  {
+    path: "/myProjectPolicyDetail2", // 首页
+    name: "政策申报", // 路由名称
+    component: () => import("@/components/menhu/project/myProjectPolicyDetail2"), 
+    
+  },
+
+  
+
+  {
+    path: "/jobs/job", // 校园招聘的主路径
+    name: "园区招聘", // 路由名称
+    component: () => import("../views/jobs/job/index.vue"), // 引入 job/index.vue 文件作为组件
+    
+  },
+  {
+    path: "/jobs/job/:id", // job详情
+    name: "JobDetails", // 路由名称
+    component: () => import("../views/jobs/job/jobDetails.vue"), 
+    
+  },
+  {
+    path: "/jobs/resume", 
+    name: "Resume", // 路由名称
+    component: () => import("../views/jobs/resume/index.vue"), 
+    
+  },
+
+     {
+    path: "/resume/modify", //修改简历
+    name: "modify", 
+    component: () => import("../views/jobs/resume/modify.vue"),
+    props: true,
+  },
+
+
+
+  {
+    path: "/myselfService", // 个人中心
+    name: "myselfService", // 路由名称
+    component: () => import("../views/myselfService/index.vue"), 
+    
+  },
+  {
+    path: "/deliveryJob", // 发布岗位
+    name: "deliveryJob", // 路由名称
+    component: () => import("../views/myselfService/deliveryJob.vue"), 
+    
+  },
+
+  {
+    path: "/postInfo", // 我的供需记录 
+    name: "postInfo", // 路由名称
+    component: () => import("../views/myselfService/postInfo.vue"), 
+    
+  },
+
+  {
+    path: "/jobs/IndustryExpert", // 园区服务/ 行业专家首页
+    name: "IndustryExpert", // 路由名称
+    component: () => import("../views/jobs/IndustryExpert/index.vue"),
+  },
+
+  //  {
+  //   path: "/jobs/IndustryExpert/details", // 园区服务/ 行业专家详情
+  //   name: "expertDetails", // 路由名称
+  //   component: () => import("../views/jobs/IndustryExpert/details.vue"),
+  // },
+  
+  {
+    path: '/jobs/IndustryExpert/details/:id', // 动态路由
+    name: 'ExpertDetails',
+    component: () => import("../views/jobs/IndustryExpert/details.vue"),
+    props: true
+  },
+
+
+  {
+    path: "/jobs/IndustryExpert/application", // 园区服务/ 专家合作申请
+    name: "/IndustryExpert/application", // 路由名称
+    component: () => import("../views/jobs/IndustryExpert/application.vue"),
+  },
+
+  {
+    path: "/jobs/Patent", // 园区服务/技术专利首页
+    name: "Patent1", // 路由名称
+    component: () => import("../views/jobs/Patent/index.vue"),
+  },
+  {
+    path: "/jobs/Patent/application", // 园区服务/技术专利申请
+    name: "Patent2", // 路由名称expertDetails
+    component: () => import("../views/jobs/Patent/application.vue"),
+  },
+
+  {
+    path: "/jobs/Patent/explation/:id", // 园区服务/技术专利说明
+    name: "explation", // 路由名称
+    component: () => import("../views/jobs/Patent/explation.vue"),
+    props: (route) => ({ 
+    id: route.params.id, 
+    patentName: route.query.patentName // 通过 query 获取 patentName
+  })
+  },
+
+  // 企业服务
+ {
+    path: "/companyService/index", // 企业服务/ 首页
+    name: "企业服务", // 路由名称
+    component: () => import("../views/companyService/index.vue"),
+  },
+
+
+  {
+    path: "/companyService/businessFinancing", // 企业服务/ 企业融资服务
+    name: "businessFinancing", // 路由名称
+    component: () => import("../views/companyService/businessFinancing.vue"),
+  },
+
+  {
+    path: "/companyService/details", // 企业服务/ 企业融资详情
+    name: "businessDetails", 
+    component: () => import("../views/companyService/details.vue"),
+  },
+
+  {
+    path: '/companyService/productInquire/:id/:productId', // 企业服务/ 企业融资咨询
+    name: "productInquire", 
+    component: () => import("../views/companyService/productInquire.vue"),
+  },
+
+  {
+    path: "/companyService/technicalDifficulties", // 企业服务/ 技术难题悬赏
+    name: "technicalDifficulties", 
+    component: () => import("../views/companyService/technicalDifficulties.vue"),
+  },
+
+  {
+    path: "/companyService/explaination/:id", // 企业服务/ 技术难题悬赏详情
+    name: "explaination", 
+    component: () => import("../views/companyService/explaination.vue"),
+    props:true
+  },
+
+   {
+    path: "/companyService/coperation/:id", // 企业服务/ 项目合作咨询
+    name: "coperation", 
+    component: () => import("../views/companyService/coperation.vue"),
+  },
+
+   {
+    path: "/companyService/inquireList", // 企业服务/ 企业智能诊断
+    name: "inquireList", 
+    component: () => import("../views/companyService/inquireList.vue"),
+  },
+
+  {
+    path: "/companyService/questionnaire/:id", // 企业服务/ 企业智能诊断
+    name: "questionnaire", 
+    component: () => import("../views/companyService/questionnaire.vue"),
+    props: true,
+  },
+
+  {
+    path: "/companyService/cases", // 企业服务/数转成功案例
+    name: "cases", 
+    component: () => import("../views/companyService/cases.vue"),
+  },
+
+  {
+    path: "/companyService/practices", // 企业服务/实践介绍
+    name: "practices", 
+    component: () => import("../views/companyService/practices.vue"),
+  },
+
+  {
+    path: "/companyService/digital", // 企业服务/数转码超市
+    name: "digital", 
+    component: () => import("../views/companyService/digital.vue"),
+  },
+
+  {
+    path: "/companyService/productInfo", // 企业服务/数转码超市
+    name: "productInfo", 
+    component: () => import("../views/companyService/productInfo.vue"),
+  },
+
+   {
+    path: "/companyService/service", // 企业服务/数转服务商
+    name: "service", 
+    component: () => import("../views/companyService/service.vue"),
+  },
+
+   {
+    path: "/companyService/serviceDetails", // 企业服务/数转服务商详情
+    name: "serviceDetails", 
+    component: () => import("../views/companyService/serviceDetails.vue"),
+  },
+
+  {
+    path: "/companyService/serviceConsult", // 企业服务/服务咨询
+    name: "serviceConsult", 
+    component: () => import("../views/companyService/serviceConsult.vue"),
+  },
+
+  
+  {
+    path: "/parkNews", // 园区动态/首页
+    name: "园区动态", 
+    component: () => import("../views/parkNews/index.vue"),
+  },
+
+   {
+    path: "/parkNews/video/:id", // 园区动态/视频详情
+    name: "video",
+    component: () => import("../views/parkNews/video.vue"),
+  },
+   {
+    path: "/parkNews/activity/:id", // 园区动态/活动详情
+    name: "activity", 
+    component: () => import("../views/parkNews/activity.vue"),
+    props: route => ({
+      id: route.params.id,
+      title: route.params.title,
+      date: route.params.date,
+    }),
+  },
+   {
+    path: "/parkNews/AnnouncementPage/:id", // 园区动态/咨询详情
+    name: "AnnouncementPage", 
+    component: () => import("../views/parkNews/AnnouncementPage.vue"),
+    props: true,
+  },
+
+   {
+    path: "/parkNews/infoDetail/:id", // 园区动/通知公告
+    name: "infoDetail", 
+    component: () => import("../views/parkNews/infoDetail.vue"),
+    props: true,
+  },
+
+  {
+    path: "/parkNews/TrainingDetails/:id", // 园区动/培训详情
+    name: "TrainingDetails", 
+    component: () => import("../views/parkNews/TrainingDetails.vue"),
+    props: true,
+  },
+
+   {
+    path: "/myselfService/tecnicalProblem/:id", //个人中心 /技术发布
+    name: "tecnicalProblem", 
+    component: () => import("../views/myselfService/tecnicalProblem"),
+    props: true,
+  },
+
+
+
+// 首页
+
+{
+    path: "/entrance", // 首页
+    name: "首页", 
+    component: () => import("../views/home/index.vue"),
+  },
+
+  {
+    path: "/hiringActivity", // 招聘活动
+    name: "hiringActivity", 
+    component: () => import("../views/home/hiringActivity.vue"),
+  },
+
+  {
+    path: "/hiringActivityInfo", // 招聘活动详情
+    name: "activityInfo", 
+    component: () => import("../views/home/activityInfo.vue"),
+  },
+
+
+
+  {
+    path: "/chatbot", // 智能小安
+    name: "chatbot", 
+    component: () => import("../views/home/chatbot.vue"),
+  },
+
+  {
+    path: "/demand", // 企业诉求
+    name: "demand", 
+    component: () => import("../views/home/demand.vue"),
+  },
+
+  {
+    path: "/communication", // 供需交流
+    name: "communication", 
+    component: () => import("../views/home/communication.vue"),
+  },
+
+  {
+    path: "/detailsInfo", // 供需交流详情
+    name: "detailsInfo", 
+    component: () => import("../views/home/detailsInfo.vue"),
+  },
+
+  {
+    path: "/getProduct", // 产业招引
+    name: "getProduct", 
+    component: () => import("../views/home/getProduct.vue"),
+  },
+
+  {
+    path: "/trainingInfo", // 培训机构
+    name: "trainingInfo", 
+    component: () => import("../views/home/trainingInfo.vue"),
+  },
+
+  {
+    path: "/consult", // 培训服务咨询
+    name: "consult", 
+    component: () => import("../views/home/consult.vue"),
+  },
+
+  //非公党建
+  {
+    path: "/noPublinc", // 首页
+    name: "党建信息公开", 
+    component: () => import("../views/noPublinc/index.vue"),
+  },
+
+  {
+    path: "/partyNews/:id", //党建要闻详情
+    name: "partyNews", 
+    component: () => import("../views/noPublinc/partyNews.vue"),
+     props: true,
+  },
+
+  {
+    path: "/online/:id", //线上展厅详情
+    name: "online", 
+    component: () => import("../views/noPublinc/online.vue"),
+     props: true,
+  },
+
+  {
+    path: "/guideDetails/:id", //党务指南详情
+    name: "guideDetails", 
+    component: () => import("../views/noPublinc/guideDetails.vue"),
+     props: true,
+  },
+
+  {
+    path: "/libaryDetails/:id", //资料库详情
+    name: "libaryDetails", 
+    component: () => import("../views/noPublinc/libaryDetails.vue"),
+     props: true,
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   // {
   //   path: '/redirect',
@@ -858,102 +1040,13 @@ Router.prototype.replace = function push(location, onResolve, onReject) {
     return originalReplace.call(this, location, onResolve, onReject);
   return originalReplace.call(this, location).catch((err) => err);
 };
-
-// export default new Router({
-//   // mode: 'history', // 去掉url中的#
-//   mode: "hash",
-//   scrollBehavior: () => ({ y: 0 }),
-//   routes: constantRoutes,
-// });
-
 const router = new Router({
   mode: "hash",
   scrollBehavior: () => ({ y: 0 }),
   routes: constantRoutes,
 });
 
-//PC端,移动端,两套页面(已弃用)
-// router.beforeEach((to, from, next) => {
-//   const isDesktop = window.innerWidth >= 768;
 
-//   const PCPath = [
-//     "/login",
-//     "/publicService/questionnaire",
-//     "/publicService/questionnaireDetail",
-//     "/publicService/questionnaireLook",
-//     "/home",
-//     "/",
-//     "/publicService/register",
-//     "/publicService/service",
-//     "/publicService/serviceDetail",
-//     "/publicService/contact",
-//     "/publicService/products",
-//     "/publicService/productsDetail",
-//     "/publicService/scheme",
-//     "/publicService/schemeDetail",
-//     "/publicService/project",
-//     "/publicService/projectDetail",
-//     "/publicService/need",
-//     "/publicService/needDetail",
-//     "/publicService/needMessage",
-//     "/publicService/policy",
-//     "/publicService/policyDetail",
-//     "/publicService/live",
-//     "/publicService/news",
-//     "/publicService/newsDetail",
-//     "/publicService/myService",
-//     "/publicService/myMaker",
-//   ];
-//   const MobilePath = [
-//     "/loginMobile",
-//     "/publicService/questionnaireMobile",
-//     "/publicService/questionnaireDetailMobile",
-//     "/publicService/questionnaireLookMobile",
-//     "/homeMobile",
-//     "/homeMobile",
-//     "/publicService/registerMobile",
-//     "/publicService/serviceMobile",
-//     "/publicService/serviceDetailMobile",
-//     "/publicService/contactMobile",
-//     "/publicService/productsMobile",
-//     "/publicService/productsDetailMobile",
-//     "/publicService/schemeMobile",
-//     "/publicService/schemeDetailMobile",
-//     "/publicService/projectMobile",
-//     "/publicService/projectDetailMobile",
-//     "/publicService/needMobile",
-//     "/publicService/needDetailMobile",
-//     "/publicService/needMessageMobile",
-//     "/publicService/policyMobile",
-//     "/publicService/policyDetailMobile",
-//     "/publicService/liveMobile",
-//     "/publicService/newsMobile",
-//     "/publicService/newsDetailMobile",
-//     "/publicService/myServiceMobile",
-//     "/publicService/myMakerMobile",
-//   ];
-//   let isPCPath = PCPath.includes(to.path);
-//   let isMobilePath = MobilePath.includes(to.path);
 
-//   if (isPCPath) {
-//     if (isDesktop) {
-//       next();
-//     } else {
-//       let x = PCPath.indexOf(to.path);
-//       let newPath = MobilePath[x];
-//       next({ path: newPath, query: to.query });
-//     }
-//   } else if (isMobilePath) {
-//     if (!isDesktop) {
-//       next();
-//     } else {
-//       let x = MobilePath.indexOf(to.path);
-//       let newPath = PCPath[x];
-//       next({ path: newPath, query: to.query });
-//     }
-//   } else {
-//     next();
-//   }
-// });
 
 export default router;

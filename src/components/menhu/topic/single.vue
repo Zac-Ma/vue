@@ -12,7 +12,8 @@
 </template>
 
 <script>
-import { getInfo } from '@/api/login'
+
+import Cookies from 'js-cookie'
 import { addQuestionnaireTopicOptionAnswer, updateQuestionnaireTopicOptionAnswer, listQuestionnaireTopicOptionAnswer } from '@/api/menhu/questionnaire'
 export default {
     data() {
@@ -21,7 +22,7 @@ export default {
             orderid: 1,
             answer: '',
             answerArr: [],
-            userId:null,
+            userId:Cookies.get("userId"),
         }
     },
     props: {
@@ -73,7 +74,7 @@ export default {
                     topicId: this.id,
                     optionId: null,
                     optionContent: this.answer,
-                    createBy: this.userId,
+                    createBy: Cookies.get("userId"),
                     createTime: this.timestampToTime(new Date().getTime()),
                 }
                 updateQuestionnaireTopicOptionAnswer(params)
@@ -84,11 +85,10 @@ export default {
     },
     mounted() {
         this.topicTitle = this.topicContent
-
         //回显用户回答
         getInfo().then(res => {
             this.userId = res.user.userId
-            return listQuestionnaireTopicOptionAnswer({ pageSize: 1000, questionnaireId: this.$route.query.id, createBy: this.userId })
+            return listQuestionnaireTopicOptionAnswer({ pageSize: 1000, questionnaireId: this.$route.query.id, createBy: Cookies.get("userId") })
 
         }).then(res => {
             this.answerArr = res.rows

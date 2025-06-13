@@ -31,14 +31,19 @@ module.exports = {
   devServer: {
     host: '0.0.0.0',
     // port: port,
-    port: 8087,
+    // port: 8087,
+    port: 8080,
     open: true,
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
       [process.env.VUE_APP_BASE_API]: {
         // target: `http://92.168.106.187:8095`,
         // target: `http://101.34.9.96:8095`,
-        target: `http://192.168.110.139:8080`,
+        // target: `http://101.34.9.96:8092`,
+          target: `http://192.168.43.34:8092`, 
+          // target: `http://101.34.9.96:8087`,
+
+
         // target: `http://192.168.3.101:8095`,
         
         // target: `http://192.168.1.157:8095`,

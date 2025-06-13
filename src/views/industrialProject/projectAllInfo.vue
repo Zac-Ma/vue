@@ -3,88 +3,14 @@
     <el-container>
       <el-header style="height: 15%;">
         <MyHeader></MyHeader>
-        <MyNavigationBar fa-msg="项目管理"></MyNavigationBar>
-
-
       </el-header>
 
       <el-main>
-        <div class="f0">
-          <img :src="'/api' + projectBaseInfo.enterpriseLogo" alt="">
-          <div class="left">
-            <div class="f11">
-              <span class="name">{{ projectBaseInfo.projectName }}</span>
-              <span class="time">开始日期:{{ projectBaseInfo.beginTime }}</span>
-            </div>
-            <div class="f12"> {{ label }}</div>
-            <div class="f13">
-              <span>联系人:{{ projectBaseInfo.contacts }}</span>
-              <span>预计投资: {{ projectBaseInfo.expectedInvestment }} 万人民币</span>
-            </div>
-            <div class="f14">项目地址:{{ projectBaseInfo.constructionAddress }}
-            </div>
-            <div class="f15">
-              <span>联系电话:{{ projectBaseInfo.contactNumber }}</span>
-              <!-- <span>邮箱:{{ projectBaseInfo.mailbox}}</span> -->
-            </div>
-          </div>
-          <div class="right">
-            <img :src="'/api' + projectBaseInfo.enterpriseImage" alt="" />
+        
 
-          </div>
-        </div>
-
-        <div class="f1">
-          <div class="active" @click="go(0, $event)">基本信息</div>
-          <div @click="go(1, $event)">审批进度</div>
-          <div @click="go(2, $event)">资金管理</div>
-          <div @click="go(10, $event)">进度管理</div>
-          <div @click="go(3, $event)">项目档案</div>
-          <div @click="go(4, $event)">项目评估</div>
-          <div @click="go(5, $event)">经营情况</div>
-          <div @click="go(6, $event)">测评诊断</div>
-          <div @click="go(7, $event)">资金兑付</div>
-          <div @click="go(8, $event)">政策匹配</div>
-          <div @click="go(9, $event)">合同发票</div>
-          <!-- <div @click="$router.back(-1)">返回</div> -->
-        </div>
-
-        <div v-if="active == 0" class="f31">
-          <myProjectApplicationDetail></myProjectApplicationDetail>
-        </div>
-        <div v-if="active == 1" class="f31">
-          <myProjecApproval></myProjecApproval>
-        </div>
-
-    ,
-    <div v-if="active == 10" class="f31">
-          <myProjectProcess></myProjectProcess>
-        </div>
-        <div v-if="active == 2" class="f31">
-          <myProjectMoney></myProjectMoney>
-        </div>
-        <div v-if="active == 3" class="f31">
-          <myProjectArchives></myProjectArchives>
-        </div>
-        <div v-if="active == 4" class="f31">
-          <myProjectEvaluate></myProjectEvaluate>
-        </div>
-        <div v-if="active == 5" class="f31">
-          <myProjectOperation></myProjectOperation>
-        </div>
-        <div v-if="active == 6" class="f31">
-          <myProjectQuestionnaire></myProjectQuestionnaire>
-        </div>
-        <div v-if="active == 7" class="f31">
-          <myProjectFunds></myProjectFunds>
-        </div>
-        <div v-if="active == 8" class="f31">
-          <myProjectPolicy></myProjectPolicy>
-        </div>
-        <div v-if="active == 9" class="f31">
-          <myProjectContract></myProjectContract>
-        </div>
-
+        <myProjectPolicy></myProjectPolicy>
+        
+       
       </el-main>
 
       <el-footer style="height: 5%;">

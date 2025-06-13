@@ -22,6 +22,7 @@
 
 <script>
 import { getInfo } from '@/api/login'
+import Cookies from 'js-cookie'
 import { getTopicOption, userAnswer, listQuestionnaireTopicOptionAnswer } from '@/api/menhu/questionnaire'
 export default {
     data() {
@@ -89,7 +90,7 @@ export default {
             let params = {
                 topicId: item.topicId,
                 optionIds: this.checkList,
-                createBy: this.userId,
+                createBy: Cookies.get("userId"),
                 createTime: this.timestampToTime(new Date().getTime()),
             }
             userAnswer(params).then(res => {
@@ -107,7 +108,7 @@ export default {
         //回显用户回答
         getInfo().then(res => {
             this.userId = res.user.userId
-            return listQuestionnaireTopicOptionAnswer({ pageSize: 1000, questionnaireId: this.$route.query.id, createBy: this.userId })
+            return listQuestionnaireTopicOptionAnswer({ pageSize: 1000, questionnaireId: this.$route.query.id, createBy: Cookies.get("userId") })
 
         }).then(res => {
             this.answerArr = res.rows

@@ -1,11 +1,12 @@
 import request from '@/utils/request'
 
-const prefix = '/api'
+// PC 端登录
+//  const prefix = '/api/pc'
 
 // 获取图片验证码
 export function getCodeImg() {
   return request({
-    url: prefix + '/captchaImage',
+    url: prefix + '/loginVerifyCode',
     headers: {
       isToken: false,
     },

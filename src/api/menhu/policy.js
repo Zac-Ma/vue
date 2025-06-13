@@ -43,3 +43,12 @@ export function download(query) {
     params: query,
   });
 }
+
+// 政策详情 申报条件
+export function claim(id) {
+  return request({
+    url: `/policy/template/list`,
+    method: "get",
+    params: {id:id},
+  });
+}

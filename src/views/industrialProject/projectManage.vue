@@ -3,10 +3,11 @@
     <el-container>
       <el-header style="height: 15%;">
         <MyHeader></MyHeader>
-        <MyNavigationBar fa-msg="项目管理"></MyNavigationBar>
+        <!-- <MyNavigationBar fa-msg="项目管理"></MyNavigationBar> -->
+         <myProjectPolicy></myProjectPolicy>
       </el-header>
 
-      <el-main v-if="isLogin">
+      <!-- <el-main v-if="isLogin">
         <el-table v-loading="loading" :data="projectBaseInfoList" style="margin-top: 5rem;">
           <el-table-column label="项目id" align="center" prop="id" />
           <el-table-column label="项目名称" align="center" prop="projectName" />
@@ -44,13 +45,9 @@
           @pagination="getList" style="margin-bottom: 5rem;" />
 
 
-      </el-main>
+      </el-main> -->
 
-      <el-main v-else>
-        <!-- <div class="noLogin">您尚未登录,请<span @click="$router.push(`/login`)">登录</span></div> -->
-
-      </el-main>
-
+      
       <el-footer style="height: 5%;">
         <div class="foots">
           <MyFoots></MyFoots>
@@ -65,6 +62,7 @@ import MyHeader from '@/components/menhu/MyHeader.vue'
 import MyNavigationBar from '@/components/menhu/MyNavigationBar.vue'
 import MyFoots from '@/components/menhu/MyFootsSon.vue'
 import { listProjectBaseInfo, getProjectBaseInfo, delProjectBaseInfo, addProjectBaseInfo, updateProjectBaseInfo } from "@/api/project/projectBaseInfo";
+import myProjectPolicy from '@/components/menhu/project/myProjectPolicy'
 
 import { getInfo } from '@/api/login'
 import { listCompanyInformation } from "@/api/company/CompanyInformation";
@@ -148,7 +146,8 @@ export default {
   components: {
     MyHeader,
     MyNavigationBar,
-    MyFoots
+    MyFoots,
+    myProjectPolicy
   },
   created() {
     this.getList();
