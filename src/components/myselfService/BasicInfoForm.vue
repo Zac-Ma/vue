@@ -125,7 +125,8 @@ import { Message } from 'element-ui';
 export default {
    props:{
     id:{
-        type:[Number]
+        type:[Number, String],
+        default: null
     }
    },
     
@@ -172,26 +173,31 @@ export default {
     }
   },
   created(){
-    difficultFill(this.id)
-    .then((res) =>{
-        this.form = {
-            id: res.data.id,  
-            name: res.data.name,
-            field: res.data.field,
-            level: res.data.level,
-            cooperationType: res.data.cooperationType,
-            rewardAmount: res.data.rewardAmount,
-            companyName: res.data.companyName,
-            creditCode: res.data.creditCode,
-            contact: res.data.contact,
-            hotline: res.data.hotline,
-            difficultyIntroduce: res.data.difficultyIntroduce,
-            expectedGoal: res.data.expectedGoal,
-            companyIntroduce: res.data.companyIntroduce,
-            deadline: res.data.deadline,
-};
-
-    })
+    // 只有在编辑模式（有id）时才调用API获取数据
+    if (this.id) {
+      difficultFill(this.id)
+      .then((res) =>{
+          this.form = {
+              id: res.data.id,  
+              name: res.data.name,
+              field: res.data.field,
+              level: res.data.level,
+              cooperationType: res.data.cooperationType,
+              rewardAmount: res.data.rewardAmount,
+              companyName: res.data.companyName,
+              creditCode: res.data.creditCode,
+              contact: res.data.contact,
+              hotline: res.data.hotline,
+              difficultyIntroduce: res.data.difficultyIntroduce,
+              expectedGoal: res.data.expectedGoal,
+              companyIntroduce: res.data.companyIntroduce,
+              deadline: res.data.deadline,
+          };
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+    }
   }
 };
 </script>

@@ -6,13 +6,14 @@
       title="供应信息发布"
     />
 
-    <FormComponent></FormComponent>
+    <FormComponent :data="data"></FormComponent>
 
     <MyFoots/>
     </div>
 </template>
 
 <script>
+import { supplyRecordInfo } from "@/api/myselfService/getlist";
 import navHeader from "@/components/resume/navHeader.vue";
 import MyHeader from '@/components/menhu/MyHeader.vue';
 import MyFoots from '@/components/menhu/MyFoots.vue';
@@ -30,7 +31,7 @@ export default{
     },
     data(){
         return{
-        
+            data:{}
 
         }
     },
@@ -38,11 +39,14 @@ export default{
 
     },
   created(){
-    const userId = this.$route.params.id; 
+    const userId = this.$route.params.id;
+    // const status = this.$route.params.status;
+  
     if(userId){
-      positionInfo(userId)
+      supplyRecordInfo(userId)
       .then((res) =>{
-
+        // console.log("res",res)
+        this.data = res.data;
       })
     }
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="policy-page">
+  <div class="policy-page" v-loading="loading">
     <MyHeader/>
     <el-container>
       <el-main>
@@ -70,7 +70,7 @@
 
           <!-- Buttons -->
           <div class="action-buttons">
-            <el-button type="primary" style="width: 200px;" @click="openPolicyInfoUrl(id,activity)">立即申报</el-button>
+            <el-button type="primary" style="width: 200px;" @click="openPolicyInfoUrl(id,policyInfo.activityKey,policyInfo.activityId)">立即申报</el-button>
           </div>
         </div>
       </el-main>
@@ -93,6 +93,7 @@ import {fetchPolicyData} from "@/api/policy/PolicyManage";
 export default {
   data() {
     return {
+      loading: false,
       policyInfo: {
         name: '',
         indate: '',
@@ -103,6 +104,7 @@ export default {
         files: [],
         id:"",
         activityKey:"",
+        activityId:"",
       },
      dict: {
       type: {
@@ -123,6 +125,7 @@ export default {
           url: "",
         },
       ],
+      
     };
   },
   components: {
@@ -131,12 +134,14 @@ export default {
     MyFoots,
   },
   methods: {
-    openPolicyInfoUrl(id,activityKey){
+    openPolicyInfoUrl(id,activityKey,activityId){
+      // console.log(id,activityKey,activityId)
       this.$router.push({
              path: "/myProjectPolicyDetail2",
             query: {
               id: id,
-              activityKey: activityKey, 
+              activityKey: activityKey,
+              activityId: activityId,
             },
           });
     },
@@ -149,17 +154,28 @@ export default {
     }
   },
   created() {
+    this.loading = true;
     const id = this.$route.query.id;
     const activity = this.$route.query.activity;
     this.id = id
     this.activityKey = activity
-    getPolicyManage(id).then((res) => {
-      this.policyInfo = res.data;
+
+    // 并发请求，全部完成后关闭 loading
+    Promise.all([
+      getPolicyManage(id).then(res => {
+        this.policyInfo = res.data;
+      }),
+      fetchPolicyData(id).then(res => {
+        this.fileList = res.rows;
+      })
+    ])
+    .catch(err => {
+      // 可以弹窗提示
+      this.$message.error('加载失败，请重试');
+    })
+    .finally(() => {
+      this.loading = false;
     });
-    fetchPolicyData(id)
-    .then((res =>{
-      this.fileList = res.rows
-    }))
   },
 };
 </script>

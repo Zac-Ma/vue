@@ -1,5 +1,3 @@
-
-
 <template>
   <div class="loan-info-form">
     <!-- 标题 -->
@@ -169,7 +167,7 @@
 
 <script>
 import Cookies from "js-cookie";
-import { productFill } from'@/api/job/jobsearch';
+import { productFill,address } from'@/api/job/jobsearch';
 import { uploadFile } from "@/api/policy/PolicyManage"; //上传文件接口
 
 export default {
@@ -179,7 +177,7 @@ export default {
       type: String,
       default: "贷款信息",
     },
-    productId:{
+    tenantId:{
       required: true,
     }
   },
@@ -199,9 +197,10 @@ export default {
         { value: 8, label: '第三方保证' },
         { value: 16, label: '担保公司担保' },
       ],
+      addressOptions: [],
       form: {
         createBy: Cookies.get('userName'),
-        productId: this.productId,
+        productId: this.tenantId,
         companyName: Cookies.get('companyName'),
         creditCode: Cookies.get('creditCode'), // 只读示例
         contactPerson: "",
@@ -248,7 +247,7 @@ export default {
         attachments: [
           {
             validator: (rule, value, callback) => {
-              if (!this.form.attachments.length) {
+              if (!Array.isArray(this.form.attachments) || this.form.attachments.length === 0) {
                 callback(new Error("请上传相关附件"));
               } else {
                 callback();
@@ -261,40 +260,63 @@ export default {
       fileList: [],
     };
   },
+  mounted() {
+    address().then(res => {
+      if (res) {
+        this.addressOptions = this.convertAddressData(res);
+        // console.log(this.addressOptions);
+      }
+    });
+  },
   methods: {
     handleSubmit() {
-      this.$refs.loanForm.validate((valid) => {
-        if (valid) {
-          // 校验通过，处理附件上传并提交数据
-          this.uploadFileAndSubmit();
-        }
-      });
+      // 如果有文件且未上传，则先上传
+      if (this.fileList.length > 0 && (!Array.isArray(this.form.attachments) || this.form.attachments.length === 0)) {
+        this.uploadFileAndSubmit(() => {
+          this.$refs.loanForm.validate((valid) => {
+            if (valid) {
+              this.submitFormData();
+            }
+          });
+        });
+      } else {
+        this.$refs.loanForm.validate((valid) => {
+          if (valid) {
+            this.submitFormData();
+          }
+        });
+      }
     },
     handleBack() {
-      this.$emit("back");
+      this.$router.go(-1);
     },
     handleRemove(file) {
       this.fileList = this.fileList.filter((f) => f !== file);
+      this.form.attachments = [];
     },
     handleFileChange(file, fileList) {
       this.fileList = fileList;
     },
     // 上传文件并提交表单数据
-    uploadFileAndSubmit() {
+    uploadFileAndSubmit(callback) {
       const formData = new FormData();
       if (this.fileList.length > 0) {
         formData.append("file", this.fileList[0].raw);
         uploadFile(formData)
           .then((response) => {
-            const fileUrl = response.data.url; // 获取文件上传后的 URL
-            this.form.attachments = fileUrl; // 将文件 URL 加入到表单数据中
-            this.submitFormData();
+            const fileUrl = response.url; // 获取文件上传后的 URL
+            this.form.attachments = [fileUrl]; // 将文件 URL 以数组形式加入到表单数据中
+            if (typeof callback === 'function') {
+              callback();
+            }
           })
           .catch((error) => {
             this.$message.error("文件上传失败");
           });
       } else {
-        this.submitFormData();
+        if (typeof callback === 'function') {
+          callback();
+        }
       }
     },
     // 提交表单数据
@@ -302,11 +324,28 @@ export default {
       const requestData = { ...this.form };
       productFill(requestData)
         .then((response) => {
+         
           this.$message.success("数据提交成功");
         })
         .catch((error) => {
           this.$message.error("提交失败，请重试");
         });
+    },
+    handleAddressChange(value) {
+      // 这里可以根据需要处理地址变更
+      // console.log('地址变更:', value);
+    },
+    convertAddressData(list) {
+      return list.map(item => {
+        const newItem = {
+          label: item.addressName,
+          value: item.addressId,
+        };
+        if (item.childrenList && item.childrenList.length > 0) {
+          newItem.children = this.convertAddressData(item.childrenList);
+        }
+        return newItem;
+      });
     },
   },
 };

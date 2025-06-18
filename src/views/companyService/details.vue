@@ -16,6 +16,8 @@
                 :guaranteeTypeLabel="guaranteeTypeLabel"
                 :loanTermLabel="loanTermLabel"
                 :consultButtonText="consultButtonText"
+                :id="id"
+                :tenantId="tenantId"
             />
 
             <LoanTypeComponent
@@ -53,11 +55,15 @@ export default {
             guaranteeType: "",
             loanTerm: "",
             logoUrl: "",
+            id: "",
+            tenantId: "",
             loanAmountRangeLabel: "贷款额度",
             annualInterestRangeLabel: "年化利率",
             guaranteeTypeLabel: "担保方式",
             loanTermLabel: "贷款期限",
             consultButtonText: "产品咨询",
+
+    
 
             
             loanDataList: [
@@ -73,7 +79,8 @@ export default {
     },
 
     created() {
-        const id = this.$route.query.id;
+        const id = this.$route.params.id;
+      
         this.loading = true;  
 
         companyLoanListInfo(id)
@@ -81,12 +88,13 @@ export default {
                 const data = res.data;
                 this.title = data.productName;
                 this.bankBranch = data.bankName;
-                this.loanAmountRange = `${data.minRate} - ${data.maxRate}万元`;
+                this.loanAmountRange = `${data.minLimit} - ${data.maxLimit}万元`;
                 this.annualInterestRange = `${data.minLimit}% - ${data.maxLimit}%`;
                 this.guaranteeType = this.formatGuarantyMode(data.guarantyMode);
-                this.loanTerm = `${data.maxDuration}月`;
+                this.loanTerm = `${data.duration}月`;
                 this.logoUrl = data.bankBigLogo;
-
+                this.id = data.id;
+                this.tenantId = data.tenantId;
                
                 this.loanDataList[0].subtitle = this.formatProductType(data.productType);
                 this.loanDataList[1].subtitle = data.productInfo;

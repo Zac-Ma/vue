@@ -1,5 +1,5 @@
 <template>
-  <div class="patent-card">
+  <div class="patent-card" @click = "detais(patent)">
     <!-- 标题：显示专利的标题数据 -->
     <h2 class="patent-title">{{ patent.title }}</h2>
 
@@ -7,26 +7,26 @@
     <div class="patent-info">
       <div class="patent-info-item">
         <span class="label">{{ labels.applicationDate }}</span>
-         <div style ="cursor: pointer;"  class="value-link" @click = "detais(patent)">
+         <div style ="cursor: pointer;"  class="value-link" >
           <span class="value">{{ patent.applicationDate }}</span>
          </div>
       </div>
       <div class="patent-info-item">
         <span class="label">{{ labels.authorizationDate }}</span>
-         <div style ="cursor: pointer;"  class="value-link" @click = "detais(patent)">
+         <div style ="cursor: pointer;"  class="value-link" >
           <span class="value">{{ patent.authorizationDate }}</span>
          </div>
       </div>
       <div class="patent-info-item">
         <span class="label">{{ labels.expirationDate }}</span>
-         <div style ="cursor: pointer;"  class="value-link" @click = "detais(patent)">
+         <div style ="cursor: pointer;"  class="value-link" >
           <span class="value">{{ patent.expirationDate }}</span>
         </div>
       </div>
       <div class="patent-info-item">
         <span  class="label">{{ labels.inventor }}</span>
         <span class="value">{{ patent.maxDuration }}</span>
-        <div style ="cursor: pointer;"  class="value-link" @click = "detais(patent)">
+        <div style ="cursor: pointer;"  class="value-link" >
           <span v-if="patent && patent.inventor" class="value">{{ patent.inventor }}</span>
           <span v-if="patent && patent.maxDuration" class="value">{{ patent.maxDuration }}</span>
         </div>
@@ -36,7 +36,7 @@
     <!-- 专利类型 & 合作申请 按钮 -->
     <div class="patent-actions">
       <span class="patent-type">{{ patent.type }}</span>
-      <button class="apply-btn" @click="handleCooperation">
+      <button class="apply-btn" @click="handleCooperation" @click.stop>
         {{ labels.cooperationButton }}
       </button>
     </div>
@@ -58,15 +58,21 @@ export default {
       this.$emit('cooperation', this.patent);
     },
     detais(row){
-         this.$router.push({ 
+      // console.log(row)
+
+      if(row.link == "/companyService/details"){
+        this.$router.push(row.link + "/" + row.id)
+      }else{
+        
+        this.$router.push({ 
         name: 'explation', 
         query: { 
           patentName: encodeURIComponent(row.title),
           companyPatentId :row.id
         }
-    })
+      })
     }
-
+    }
   }
 };
 </script>

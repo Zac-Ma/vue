@@ -10,7 +10,7 @@
       <!-- 右侧登录表单 -->
       <div class="right-panel">
         <div class="login-box">
-          <h3 class="title">{{ headerData[2].configValue }}</h3>
+          <h3 class="title">{{ headerData && headerData[2] ? headerData[2].configValue : '用户登录' }}</h3>
           <el-form ref="loginForm" :model="loginForm" :rules="loginRules"class="">
             <!-- 账号输入框 -->
             <el-form-item prop="username">
@@ -75,7 +75,7 @@
 import { getCodeImg, getCodeSms } from "@/api/login";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from '@/utils/jsencrypt'
-import { headerAndFootData } from "@/api/menhu/homeView"
+// import { headerAndFootData } from "@/api/menhu/homeView"
 
 export default {
   name: "Login",
@@ -139,13 +139,13 @@ export default {
     this.getCookie();
 
     //加载标题
-    let params = {
-      pageNum: 1,
-      pageSize: 4
-    }
-    headerAndFootData(params).then(res => {
-      this.headerData = res.rows
-    })
+    // let params = {
+    //   pageNum: 1,
+    //   pageSize: 4
+    // }
+    // headerAndFootData(params).then(res => {
+    //   this.headerData = res.rows
+    // })
   },
   methods: {
     //切换登录方式

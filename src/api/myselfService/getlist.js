@@ -38,9 +38,13 @@ export function getPerson(id){
 
 //简历基础信息
 
-export function basicInfo(userId){
+export function basicInfo(userId,creditCode){
   return request({
-    url:"/job/seeker/list?userId="+userId,
+    url:"/job/seeker/list",
+    params:{
+      userId: userId,
+      creditCode:creditCode
+    },
     method: 'GET',
   })
 }
@@ -422,6 +426,15 @@ export function supplyRecord(params) {
     params:params
   })
 }
+
+//我的供需记录列表 详情
+export function supplyRecordInfo(id) {
+  return request({
+    url:"/provide/need/"+id,
+    method: 'get',
+  })
+}
+
 //我的供需记录列表 下架
 export function supplyOutList(params) {
   return request({

@@ -110,7 +110,7 @@ export default {
 },
   mounted(){
      const userId = Cookies.get('userId');
-     basicInfo(userId)
+     basicInfo(userId, Cookies.get('creditCode'))
     .then((res) => {
       const data = res.rows[0];
       this.form = {

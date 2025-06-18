@@ -38,8 +38,9 @@ export default {
     };
   },
   created() {
+    // 获取路由参数中的id，如果没有则为null（新建模式）
     const id = this.$route.params.id;
-    this.id = id;
+    this.id = id || null;
   }
 };
 </script>

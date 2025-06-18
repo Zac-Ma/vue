@@ -161,9 +161,9 @@ export default{
                 expirationDate: guarantyModes[row.guarantyMode] || '未知担保方式',
                 inventor: row.duration+"月",
                 type: row.bankName,
-                link: "",
+                link: "/companyService/details",
                 id: row.id,
-                productId:row.productId,
+                tenantId:row.tenantId,
                }
               })
             })
@@ -216,7 +216,7 @@ export default{
 
     },
     handleCooperation(rows){
-     this.$router.push(`/companyService/productInquire/${rows.id}/${rows.productId}`);
+     this.$router.push(`/companyService/productInquire/${rows.id}/${rows.tenantId}`);
     },
     handlePageChange(pageNum){
       const params = { ...(this.params || {}), pageNum };

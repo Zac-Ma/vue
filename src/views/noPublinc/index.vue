@@ -327,15 +327,15 @@ export default {
     handleCardClick(id) {
       this.$router.push({ name: "online", params: { id } });
     },
-    goDetails(title, date, id) {
-      this.$router.push({ name: "activity", params: { id, title, date } });
+    goDetails(obj) {
+      this.$router.push({ name: "activity", params: { id: obj.id, title: obj.title, date: obj.date } });
     },
     // 活动报名
-    handleRegister(title, date, id) {
+    handleRegister(obj) {
       this.showModal = true;
-      this.title = title;
-      this.date = date;
-      this.id = id;
+      this.title = obj.title;
+      this.date = obj.date;
+      this.id = obj.id;
     },
     handleClose() {
       this.showModal = false;

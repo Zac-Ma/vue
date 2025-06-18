@@ -74,11 +74,12 @@ export default {
 
     // 按钮文案
     consultButtonText: { type: String, required: true },
+    id: { type: String, required: true },
+    tenantId: { type: String, required: true },
   },
   methods: {
     handleConsultClick() {
-      // 在此实现点击逻辑，例如跳转咨询页面
-      alert("点击了产品咨询！");
+      this.$router.push(`/companyService/productInquire/${this.id}/${this.tenantId}`);
     },
   },
 };

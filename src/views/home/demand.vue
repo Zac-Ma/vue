@@ -70,9 +70,9 @@ export default{
       const submitData = {
         ...formData, 
         companyName: this.companyName || "", 
-        userName: this.userName || "", 
+        contact: this.userName || "", 
         creditCode: this.creditCode || "", 
-        phoneNumber: this.phoneNumber || "", 
+        hotline: this.phoneNumber || "", 
       };
       demandInfo(submitData)
       .then(res=>{

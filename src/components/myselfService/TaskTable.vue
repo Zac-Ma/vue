@@ -63,7 +63,7 @@ export default {
     },
     // 查看操作
     handleView(row) {
-      console.log("查看", row);
+      this.$emit("editClaim", row);
      
     },
     viewDetails(row){

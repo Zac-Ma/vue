@@ -6,6 +6,7 @@ import errorCode from "@/utils/errorCode";
 import { tansParams, blobValidate } from "@/utils/ruoyi";
 import cache from "@/plugins/cache";
 import { saveAs } from "file-saver";
+import { useRouter } from "vue-router";
 
 let downloadLoadingInstance;
 // 是否显示重新登录
@@ -84,22 +85,34 @@ service.interceptors.request.use(
 
 // 响应拦截器
 service.interceptors.response.use(
-  (res) => {
+  response => {
+    // 检查自定义响应头 X-Token-Status
+    const tokenStatus = response.headers && response.headers['x-token-status'];
+    if (tokenStatus === '40101') {
+      // token 过期，清除本地 token
+      localStorage.removeItem('token');
+      // 显示提示信息
+      Message.error('登录已过期，请重新登录');
+      // 跳转到登录页
+      const router = useRouter();
+      router.push('/login');
+      // 阻止本次请求的后续处理
+      // return Promise.reject(new Error('Token Expired'));
+    }
     // 未设置状态码则默认成功状态
-    const code = res.data.code || 200;
+    const code = response.data.code || 200;
     // 获取错误信息
-    const msg = errorCode[code] || res.data.msg || errorCode["default"];
+    const msg = errorCode[code] || response.data.msg || errorCode["default"];
     // 二进制数据则直接返回
     if (
-      res.request.responseType === "blob" ||
-      res.request.responseType === "arraybuffer"
+      response.request.responseType === "blob" ||
+      response.request.responseType === "arraybuffer"
     ) {
-      return res.data;
+      return response.data;
     }
     if (code === 401) {
       if (!isRelogin.show) {
-        // isRelogin.show = true; //modify by huamf 20230716 注释
-        isRelogin.show = false;
+        isRelogin.show = true;
         MessageBox.confirm(
           "登录状态已过期，您可以继续留在该页面，或者重新登录",
           "系统提示",
@@ -112,7 +125,13 @@ service.interceptors.response.use(
           .then(() => {
             isRelogin.show = false;
             store.dispatch("LogOut").then(() => {
-              // location.href = '/index';
+              // 清除所有相关的cookies
+              const cookies = document.cookie.split(";");
+              cookies.forEach(cookie => {
+                const cookieName = cookie.split("=")[0].trim();
+                document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+              });
+              // 跳转到登录页面
               location.hash = '/login';
             });
           })
@@ -120,8 +139,7 @@ service.interceptors.response.use(
             isRelogin.show = false;
           });
       }
-      // return Promise.reject('无效的会话，或者会话已过期，请重新登录。')  //modify by huamf 20230715 注释
-      // return Promise.reject("");
+      return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
     } else if (code === 500) {
       Message({ message: msg, type: "error" });
       return Promise.reject(new Error(msg));
@@ -132,11 +150,21 @@ service.interceptors.response.use(
       Notification.error({ title: msg });
       return Promise.reject("error");
     } else {
-      return res.data;
+      return response.data;
     }
   },
-  (error) => {
-    console.log("err" + error);
+  error => {
+    // 只有当服务端返回 4xx/5xx 状态码时，才会进入这里
+    if (error.response) {
+      const { status, data } = error.response;
+      // 您可以保留这里的逻辑来处理其他类型的 401 错误，如果它们不是 token 过期
+      // 例如，如果后端在其他情况下也可能返回 401
+      if (status === 401) {
+        // 这里的 data.code 可能是其他 401 错误，而不是我们约定的 40101
+        // 如果后端只在 token 过期时才返回 40101 状态码，那这部分可以移除
+        console.log('非 token 过期的 401 错误:', data);
+      }
+    }
     let { message } = error;
     if (message == "Network Error") {
       message = "后端接口连接异常";

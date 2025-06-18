@@ -94,6 +94,12 @@ import { uploadfile } from "@/api/job/jobsearch";
 import { provides } from "@/api/myselfService/getlist";
 
 export default {
+  props: {
+    data: {
+      type: Object,
+      default: () => {}
+    }
+  },
   data() {
     return {
       formData: {
@@ -121,13 +127,20 @@ export default {
         const res = await this.uploadFile(file);
         if (res.code === 200) {
           // 存储多个图片URL
-          const newImageUrl = res.url;
+          let updatedUrl = '';
+          if (res.url2) {
+            // 用正则替换域名部分
+            updatedUrl = res.url2.replace(/^https?:\/\/[^/]+/, 'https://117.171.199.246:17087');
+          } else if (res.url) {
+            // 没有url2时，保底用url并替换端口
+            updatedUrl = res.url.replace(/:\d+/, ':17087');
+          }
           const existingUrls = this.formData.image ? this.formData.image.split(",") : [];
-          existingUrls.push(newImageUrl);
+          existingUrls.push(updatedUrl);
           this.formData.image = existingUrls.join(",");
 
           // 更新图片显示列表
-          this.imageFileList.push({ name: file.name, url: newImageUrl });
+          this.imageFileList.push({ name: file.name, url: updatedUrl });
           this.$message.success("图片上传成功！");
         } else {
           this.$message.error("图片上传失败！");
@@ -208,7 +221,30 @@ export default {
           this.$message.error("提交失败，请检查网络或稍后再试");
         });
     },
+
+    //供需记录分页处理
+    handleSupplyPageChange(page) {
+      this.supplyParams.pageNum = page;
+      this.fetchSupply();
+    },
   },
+  created(){
+    // 使用深拷贝避免引用问题
+    if (this.data && Object.keys(this.data).length > 0) {
+      this.formData = JSON.parse(JSON.stringify(this.data));
+    }
+  },
+  watch: {
+    // 监听props变化，更新formData
+    data: {
+      handler(newVal) {
+        if (newVal && Object.keys(newVal).length > 0) {
+          this.formData = JSON.parse(JSON.stringify(newVal));
+        }
+      },
+      deep: true
+    }
+  }
 };
 </script>
 

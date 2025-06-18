@@ -488,7 +488,7 @@ export const constantRoutes = [
   },
 
   {
-    path: "/companyService/details", // 企业服务/ 企业融资详情
+    path: "/companyService/details/:id", // 企业服务/ 企业融资详情
     name: "businessDetails", 
     component: () => import("../views/companyService/details.vue"),
   },
@@ -617,9 +617,14 @@ export const constantRoutes = [
   },
 
    {
-    path: "/myselfService/tecnicalProblem/:id", //个人中心 /技术发布
+    path: "/myselfService/tecnicalProblem", //个人中心 /技术发布（新建）
+    name: "tecnicalProblemNew", 
+    component: () => import("../views/myselfService/tecnicalProblem.vue"),
+  },
+  {
+    path: "/myselfService/tecnicalProblem/:id", //个人中心 /技术发布（编辑）
     name: "tecnicalProblem", 
-    component: () => import("../views/myselfService/tecnicalProblem"),
+    component: () => import("../views/myselfService/tecnicalProblem.vue"),
     props: true,
   },
 

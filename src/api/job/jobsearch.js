@@ -203,7 +203,7 @@ export function  productInfo(id) {
 //金融产品新增
 export function  productFill(params) {
   return request({
-    url:"/loan/loanOrder/",
+    url:"/loan/loanOrder",
     method:"post",
     data:params,
   })
@@ -212,7 +212,7 @@ export function  productFill(params) {
 //服务咨询的"服务商信息"
 export function  providerInfo(id) {
   return request({
-    url:"/company/CompanyService/anyone/listByMix",
+    url:"/company/CompanyService/list",
     method:"get",
     params:{creditCode:id},
   })
@@ -250,5 +250,13 @@ export function enterpriseDiagnosis(params){
     url:"/questionnaire/questionnaire/list",
     method:"get",
     params
+  })
+}
+
+//地址三级联动
+export function address(){
+  return request({
+    url:"/loan/addressType/list",
+    method:"get",
   })
 }

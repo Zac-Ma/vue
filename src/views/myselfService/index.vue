@@ -62,7 +62,7 @@
               <PostJobButton :buttonText="'发布信息'" @postIssue="postInfo" class="post-job-button" />
             </div>
             <SupplyTable :data="supplyData" :totalDataCount="totalItems" :pageSize="supplyParams.pageSize"
-              :loading="loading" @outList="outList" @inblist="inblist" @deleteList="deleteList" />
+              :loading="loading" @outList="outList" @inblist="inblist" @deleteList="deleteList" @editRow="editRowSupply" />
 
 
           </div>
@@ -80,7 +80,7 @@
           <TabSwitch :defaultTab="currentInquireTab" :tabs="inquireTabs" @tabChange="handleInquireTabChange" />
           <div v-if="currentInquireTab === '技术难题'">
             <task-table :tableData="taskData" :totalItems="totalItems" :currentPage="inquireParams.pageNum"
-              :pageSize="inquireParams.pageSize" @page-change="handlePageTaskChange" />
+              :pageSize="inquireParams.pageSize" @page-change="handlePageTaskChange" @editClaim="editClaim" />
           </div>
           <div v-if="currentInquireTab === '培训咨询'">
             <training-table :tableData="trainingData" :totalItems="totalItems" :currentPage="trainingParams.pageNum"
@@ -915,7 +915,14 @@ export default {
         });
     },
 
-
+//供需修改
+editRowSupply(row) {
+  console.log("修改供需",row.id,row.status)
+  this.$router.push({
+    name: 'postInfo',
+    params: { id: row.id,status:row.status }
+  })
+},
 
 
 
@@ -1132,7 +1139,7 @@ export default {
         })
 
       //岗位详情
-      getJob(userId, this.hasCompany)
+      getJob(userId,Cookies.get('creditCode') )
         .then((res) => {
           this.jobData = {
             position: res.rows[0].title,
@@ -1530,6 +1537,7 @@ export default {
 
     //发布技术难题
     postIssue() {
+      // alert(1)
       this.$router.push('/myselfService/tecnicalProblem');
     },
 
@@ -1763,6 +1771,12 @@ export default {
           Message.info("已取消删除");
         });
     },
+
+    //我的咨询记录- 技术难题 弹框查看
+    editClaim(row){
+      // console.log("我的咨询记录",row)
+      // alert(1)
+    }
 
 
 

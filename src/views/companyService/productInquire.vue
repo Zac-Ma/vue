@@ -12,11 +12,7 @@
      :tableData="productData" />
 
      <LoanForm
-      :title="title"
-      :companyList="companyList"
-      :productId = "productId"
-      @submit="handleFormSubmit"
-      @back="handleBackClick"
+      :tenantId = "tenantId"
     />
     <MyFoots/>
     </div>
@@ -45,7 +41,7 @@ export default{
           productTitle: "产品信息",
           companyName: Cookies.get('companyName'),
           id:null,
-          productId:null,
+          tenantId:null,
              // 表格数据
             productData: [
               {
@@ -94,8 +90,8 @@ export default{
     created() {
     const id = this.$route.params.id;
     this.id = id
-    const productId = this.$route.params.productId;
-    this.productId = productId
+    const tenantId = this.$route.params.tenantId;
+    this.tenantId = tenantId
     productInfo(id)
     .then(res => {
       this.loading = false;
